@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Color of the Day — 기억 속 오늘과 다시 발견한 오늘의 색을 기록합니다.">
+  <title>Color of the Day</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/picker.css">
+  <link rel="stylesheet" href="css/map.css">
+  <link rel="stylesheet" href="css/scene.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+
+<body id="top">
+  <main id="app">
+    <section id="view-home" class="app-view home-view" aria-label="홈"><!-- 01. Header -->
+      <header class="site-header">
+        <div class="header-inner">
+          <a class="brand" href="#top">Color of the Day</a>
+          <nav class="main-nav" aria-label="주 메뉴">
+            <a href="#places">선택</a>
+            <a href="#map">장소</a>
+            <a href="#reality">실제</a>
+            <a class="nav-final" href="#final">Final</a>
+          </nav>
+        </div>
+      </header>
+
+      <div>
+        <!-- 首屏：风景与项目介绍 -->
+        <section class="hero" aria-label="프로젝트 소개">
+          <div class="hero-scene">
+            <div class="hero-art" role="img" aria-label="나무와 호수, 연이 있는 흑백 손그림 풍경"></div>
+
+            <p class="hero-caption">
+              무심코 지나친 하루를 색으로 다시 바라보다.
+            </p>
+          </div>
+
+          <a class="hero-scroll" href="#places">
+            <span>아래로 내려보기</span>
+            <span class="hero-scroll-arrow" aria-hidden="true">↓</span>
+          </a>
+        </section>
+
+        <!-- 03. Memory color selection -->
+        <section class="section memory-section" id="places">
+          <div class="container">
+            <div class="section-heading">
+              <h1>오늘은 어떤 색이었나요?</h1>
+              <p>오늘을 떠올리며, 마음에 남은 색을 찾아보세요.</p>
+            </div>
+            <div class="color-panel">
+              <div class="bubble-field" aria-label="기억 속 오늘의 색 미리보기" aria-hidden="true">
+                <i class="bubble b01" aria-hidden="true"></i>
+                <i class="bubble b02" aria-hidden="true"></i>
+                <i class="bubble b03" aria-hidden="true">
+                </i>
+                <i class="bubble b04" aria-hidden="true"></i>
+                <i class="bubble b05" aria-hidden="true"></i>
+                <i class="bubble b06" aria-hidden="true"></i>
+                <i class="bubble b07" aria-hidden="true"></i>
+                <i class="bubble b08" aria-hidden="true">
+                </i>
+                <i class="bubble b09" aria-hidden="true"></i>
+                <i class="bubble b10" aria-hidden="true"></i>
+                <i class="bubble b11" aria-hidden="true"></i>
+                <i class="bubble b12" aria-hidden="true"></i>
+                <i class="bubble b13" aria-hidden="true"></i>
+                <i class="bubble b14" aria-hidden="true"></i>
+                <i class="bubble b15" aria-hidden="true"></i>
+                <i class="bubble b16" aria-hidden="true"></i>
+                <i class="bubble b17" aria-hidden="true"></i>
+                <i class="bubble b18" aria-hidden="true">
+                </i>
+                <i class="bubble b19" aria-hidden="true"></i>
+                <i class="bubble b20" aria-hidden="true"></i>
+                <i class="bubble b21" aria-hidden="true"></i>
+                <i class="bubble b22" aria-hidden="true"></i>
+                <i class="bubble b23" aria-hidden="true"></i>
+                <i class="bubble b24" aria-hidden="true"></i>
+                <i class="bubble b25" aria-hidden="true"></i>
+                <i class="bubble b26" aria-hidden="true"></i>
+                <i class="bubble b27" aria-hidden="true"></i>
+                <i class="bubble b28" aria-hidden="true"></i>
+                <i class="bubble b29" aria-hidden="true"></i>
+                <i class="bubble b30" aria-hidden="true"></i>
+                <i class="bubble b31" aria-hidden="true"></i>
+                <i class="bubble b32" aria-hidden="true"></i>
+                <!-- 下方新增的小气泡 -->
+                <i class="bubble b33" aria-hidden="true">
+                </i>
+
+                <i class="bubble b34" aria-hidden="true">
+                </i>
+
+                <i class="bubble b35" aria-hidden="true">
+                </i>
+
+                <i class="bubble b36" aria-hidden="true">
+                </i>
+
+                <i class="bubble b37" aria-hidden="true">
+                </i>
+
+                <i class="bubble b38" aria-hidden="true">
+                </i>
+
+                <i class="bubble b39" aria-hidden="true">
+                </i>
+
+                <i class="bubble b40" aria-hidden="true">
+                </i>
+
+                <i class="bubble b41" aria-hidden="true">
+                </i>
+
+                <i class="bubble b42" aria-hidden="true">
+                </i>
+
+              </div>
+            </div>
+
+            <!-- 画布外的入口 -->
+            <div class="memory-action">
+              <a class="memory-start-button" href="#color">
+                오늘의 색 고르기
+                <span aria-hidden="true">→</span>
+              </a>
+
+              <p>
+                색을 고른 뒤, 오늘 지나온 공간을 다시 살펴보세요.
+              </p>
+            </div>
+
+          </div>
+        </section>
+        <!-- 04. Route and map -->
+        <section class="section route-section" id="map">
+          <div class="container">
+            <div class="section-heading">
+              <h2>이제 오늘 지나온 공간을 다시 살펴볼까요?</h2>
+            </div>
+            <div class="route-layout">
+              <div class="route-copy">
+                <div class="route-step">
+                  <h3>01. 오늘의 길을 따라</h3>
+                  <p>오늘 지나온 장소를 지도에서 찾아보세요.</p>
+                </div>
+                <div class="route-step">
+                  <h3>02. 지나친 색을 발견하기</h3>
+                  <p>익숙한 공간 속에서 눈에 들어오는 색을 선택해 보세요.</p>
+                </div>
+                <div class="route-step">
+                  <h3>03. 나만의 하루 기록하기</h3>
+                  <p>수집한 색으로 나만의 하루를 완성해 보세요.</p>
+                </div>
+                <a class="button button-dark" href="#explore">지도 탐색하기</a>
+              </div>
+              <div class="map-illustration" role="img" aria-label="건물과 나무가 있는 손그림 지도">
+                <div class="map-text"><strong>오늘은 어떤 길을 지나왔나요?</strong>
+                  <p>방문한 장소를 선택해 보세요.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 05. Memory vs reality -->
+        <section class="section reality-section" id="reality">
+          <div class="container">
+            <div class="section-heading">
+              <h2>기억 속 오늘과 실제 오늘</h2>
+              <p>우리가 기억하는 하루와 실제로 지나온 하루는 같을까요?</p>
+            </div>
+            <div class="comparison-panel" aria-label="하루의 색을 표현한 원형 컬러 구성">
+              <div class="bubble-field comparison-bubbles" aria-hidden="true">
+                <i class="bubble b01"></i>
+                <i class="bubble b02"></i>
+                <i class="bubble b03"></i>
+                <i class="bubble b04"></i>
+                <i class="bubble b05"></i>
+                <i class="bubble b06"></i>
+                <i class="bubble b07"></i>
+                <i class="bubble b08"></i>
+                <i class="bubble b09"></i>
+                <i class="bubble b10"></i>
+                <i class="bubble b11"></i>
+                <i class="bubble b12"></i>
+                <i class="bubble b13"></i>
+                <i class="bubble b14"></i>
+                <i class="bubble b15"></i>
+                <i class="bubble b16"></i>
+                <i class="bubble b17"></i>
+                <i class="bubble b18"></i>
+                <i class="bubble b19"></i>
+                <i class="bubble b20"></i>
+                <i class="bubble b21"></i>
+                <i class="bubble b22"></i>
+                <i class="bubble b23"></i>
+                <i class="bubble b24"></i>
+                <i class="bubble b25"></i>
+                <i class="bubble b26"></i>
+                <i class="bubble b27"></i>
+                <i class="bubble b28"></i>
+                <i class="bubble b29"></i>
+                <i class="bubble b30"></i><i class="bubble b31"></i><i class="bubble b32"></i>
+                <i class="bubble b33"></i>
+                <i class="bubble b34"></i>
+                <i class="bubble b35"></i>
+                <i class="bubble b36"></i>
+                <i class="bubble b37"></i>
+                <i class="bubble b38"></i>
+                <i class="bubble b39"></i>
+                <i class="bubble b40"></i>
+                <i class="bubble b41"></i>
+                <i class="bubble b42"></i>
+              </div>
+            </div>
+            <div class="info-grid">
+              <article class="info-card">
+                <p>색으로 남긴 오늘의 기록<br>오늘 지나온 장소와 그곳에서 발견한 색들이 하나의 기록이 되었습니다.</p>
+                <h3>DAILY COLOR MAP</h3>
+              </article>
+              <article class="info-card">
+                <p>기억 속 오늘과 실제 오늘은 얼마나 달랐나요? 처음 선택한 색과 오늘 수집한 색을 비교해 보세요.</p>
+                <h3>MEMORY VS REALITY</h3>
+              </article>
+              <article class="info-card">
+                <p>평범했던 오늘도 다시 보면 특별해집니다. 작은 색 하나에도 오늘의 순간이 담겨 있습니다.</p>
+                <h3>LOOK BACK ON TODAY MAP</h3>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- 06. Final -->
+        <section class="final-section" id="final">
+          <div class="container final-inner">
+            <h2>오늘의 색은 무엇이었나요?</h2>
+            <p>평범한 하루도 다시 바라보면 새로운 색으로 기억될 수 있습니다.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- 07. Footer -->
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <div><strong>Color of the Day</strong>
+            <p>하루의 색 · Interactive Web Project</p>
+          </div>
+          <div class="footer-right">
+            <p>About · Explore · Archive</p>
+            <p>© 2026 Color of the Day</p>
+          </div>
+        </div>
+      </footer>
+
+    </section>
+    <section id="view-color" class="app-view picker-body" aria-label="기억 색 선택" hidden>
+      <div class="picker-page">
+
+        <!-- 01. 页面标题 -->
+        <header class="picker-heading">
+          <a class="picker-brand" href="#top">
+            Color of the Day
+          </a>
+
+          <h1>오늘은 어떤 색이었나요?</h1>
+
+          <p>
+            오늘을 떠올리며, 마음에 남은 색을 두 가지까지 골라 보세요.
+          </p>
+        </header>
+
+        <!-- 02. 气泡画布：由 script.js 生成 42 个气泡 -->
+        <section class="color-stage" aria-label="오늘의 색 선택">
+          <fieldset class="bubble-field color-field">
+            <legend class="sr-only">
+              원을 눌러 최대 두 가지 색을 선택하세요.
+            </legend>
+          </fieldset>
+        </section>
+
+        <!-- 03. 底部选择栏 -->
+        <section class="selection-toolbar" aria-label="선택 도구">
+          <a class="back-link" href="#places">
+            ← 돌아가기
+          </a>
+
+          <div class="selection-summary">
+            <p>
+              선택한 색
+              <strong id="count">0 / 2</strong>
+            </p>
+
+            <div class="selected-slots" id="slots"></div>
+          </div>
+
+          <button class="primary-button" id="finish" type="button" disabled>
+            선택 완료 →
+          </button>
+        </section>
+
+        <p class="selection-hint" id="hint" aria-live="polite"></p>
+
+        <!-- 04. 完成结果 -->
+        <!-- 确认弹窗 -->
+        <dialog class="confirmation-dialog" id="confirm-dialog" aria-labelledby="confirm-title">
+          <div class="confirmation-content">
+            <h2 id="confirm-title">이 색으로 선택을 완료할까요?</h2>
+
+            <p id="confirm-description">
+              수정하려면 돌아가서 선택한 색을 바꿀 수 있어요.
+            </p>
+
+            <div class="confirmation-colors" id="confirmation-colors" aria-label="선택한 색"></div>
+
+            <!-- 确认前：修改或确认 -->
+            <div class="dialog-actions" id="confirm-actions">
+              <button class="secondary-button" id="edit-selection" type="button">
+                수정하기
+              </button>
+
+              <button class="primary-button" id="confirm-selection" type="button">
+                선택 확정
+              </button>
+            </div>
+
+            <!-- 确认后才显示返回主页 -->
+            <div class="dialog-actions" id="done-actions" hidden>
+              <a class="primary-button" href="#places">
+                홈으로 돌아가기 →
+              </a>
+            </div>
+          </div>
+        </dialog>
+
+
+        <!-- 自定义选色弹框 -->
+        <dialog class="confirmation-dialog color-editor" id="color-editor" aria-labelledby="editor-title">
+          <div class="confirmation-content">
+            <h2 id="editor-title">색상 선택</h2>
+            <p>마음에 남은 색으로 조절해 보세요.</p>
+
+            <!-- 渐变区：可以点击和拖动 -->
+            <div class="color-square" id="color-square" aria-hidden="true">
+              <span class="color-cursor" id="color-cursor"></span>
+            </div>
+
+            <label class="editor-slider">
+              색상
+              <input id="editor-hue" type="range" min="0" max="359" value="0">
+            </label>
+
+            <!-- 也可以通过滑条精确调整，支持键盘操作 -->
+            <div class="editor-fine">
+              <label class="editor-slider">
+                채도
+                <input id="editor-saturation" type="range" min="0" max="100" step="0.1">
+              </label>
+
+              <label class="editor-slider">
+                밝기
+                <input id="editor-brightness" type="range" min="0" max="100" step="0.1">
+              </label>
+            </div>
+
+            <div class="editor-value">
+              <span class="editor-preview" id="editor-preview" aria-hidden="true"></span>
+
+              <label for="editor-hex">HEX</label>
+
+              <input id="editor-hex" type="text" maxlength="7" spellcheck="false" autocomplete="off"
+                pattern="#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})" required aria-label="HEX 색상 코드">
+            </div>
+
+            <div class="dialog-actions">
+              <button class="secondary-button" id="editor-cancel" type="button">
+                취소
+              </button>
+
+              <button class="primary-button" id="editor-apply" type="button">
+                적용
+              </button>
+            </div>
+          </div>
+        </dialog>
+      </div>
+
+
+    </section>
+    <section id="view-map" class="app-view map-view" aria-label="오늘의 지도" hidden><!-- 01. 黑色开场 -->
+      <section class="map-intro" id="map-intro" aria-labelledby="intro-title">
+        <h1 id="intro-title">오늘 어디를 지나왔나요?</h1>
+        <p>방문한 장소를 선택해 보세요.</p>
+
+        <button class="button" id="start-map" type="button">
+          지도 살펴보기 →
+        </button>
+      </section>
+
+      <!-- 02. 地图 -->
+      <div class="map-page" id="map-page" hidden>
+        <header class="map-heading">
+          <a class="brand" href="#map">
+            Color of the Day
+          </a>
+
+          <div class="memory-summary">
+            <span>기억 속 오늘</span>
+            <div id="memory-colors"></div>
+          </div>
+        </header>
+
+        <div class="map-canvas">
+          <svg viewBox="0 0 863 651" aria-label="오늘 지나온 장소를 선택해 보세요" role="group">
+
+
+            <!-- 原始黑白地图 -->
+            <image href="images/town-map.svg" width="863" height="651" aria-hidden="true"></image>
+
+            <!-- 房屋 -->
+            <a class="place" href="#place-status" data-place="home" aria-label="집 선택" style="--place-color: #f6cbe6;">
+              <polygon points="
+              52,141 83,111 123,103 155,126
+              155,175 120,197 52,177
+            "></polygon>
+            </a>
+
+            <!-- 咖啡馆 -->
+            <a class="place" href="#place-status" data-place="cafe" aria-label="카페 선택" style="--place-color: #ffe5a2;">
+              <polygon points="
+              248,205 325,207 325,273
+              312,284 233,282 232,246
+            "></polygon>
+            </a>
+
+            <!-- 地铁站 -->
+            <a class="place" href="#place-status" data-place="station" aria-label="지하철역 선택"
+              style="--place-color: #d9c9f2;">
+              <polygon points="
+              397,259 516,254 532,272 521,275
+              521,299 410,300 409,276 399,274
+            "></polygon>
+            </a>
+          </svg>
+
+          <p class="map-tooltip" id="map-tooltip" aria-hidden="true" hidden></p>
+        </div>
+
+        <!-- 03. 地图操作提示 -->
+        <footer class="map-footer">
+          <a href="#map">← 홈으로</a>
+
+          <p id="place-status" role="status">
+            오늘 지나온 장소를 선택해 보세요.
+          </p>
+
+          <button class="text-button" id="clear-place" type="button" hidden>
+            선택 취소
+          </button>
+        </footer>
+      </div>
+
+
+    </section>
+    <section id="view-scene" class="app-view scene-view" aria-label="공간의 색" hidden>
+      <div class="scene-page">
+        <!-- 页面标题与返回入口 -->
+        <header class="scene-header">
+          <a href="#explore-map">← 지도로</a>
+
+          <div>
+            <p class="eyebrow">COLOR OF THE DAY</p>
+            <h1 id="scene-title"></h1>
+          </div>
+
+          <span id="scene-count" aria-label="색 수집 진행"></span>
+        </header>
+
+        <p class="scene-instruction">사물 위에 마우스를 올려 살펴보고, 눌러서 색을 골라 보세요.</p>
+
+        <!-- 场景原图及物件交互区域 -->
+        <div class="scene-canvas">
+          <svg id="scene-svg" viewbox="0 0 900 600" role="group" aria-label="색을 수집할 수 있는 공간"></svg>
+        </div>
+
+        <!-- 小物件也可以通过下面的文字按钮选择 -->
+        <div class="object-list" id="object-list" role="group" aria-label="수집할 사물"></div>
+
+        <footer class="scene-footer">
+          <p id="scene-status" role="status"></p>
+
+          <a id="next-scene" class="primary" href="#scene/carriage" hidden>
+            지하철 안으로 →
+          </a>
+        </footer>
+
+        <!-- 所有场景共享的颜色记录 -->
+        <section class="collection-section" aria-label="오늘 모은 색">
+          <p>
+            오늘 모은 색
+            <strong id="total-count">0</strong>
+          </p>
+
+          <div id="collection-tray"></div>
+        </section>
+      </div>
+
+      <!-- 物件附近的选色面板 -->
+      <dialog id="object-dialog" class="object-dialog" aria-labelledby="object-title">
+        <form id="object-form">
+          <h2 id="object-title"></h2>
+          <p>이 사물에서 떠오르는 색을 자유롭게 골라 보세요.</p>
+          <div id="scene-color-square" class="scene-color-square" aria-hidden="true"><span id="scene-color-cursor"
+              class="scene-color-cursor"></span></div>
+          <label class="scene-slider">색상<input id="scene-hue" type="range" min="0" max="359"></label>
+          <div class="scene-fine-controls">
+            <label class="scene-slider">채도<input id="scene-saturation" type="range" min="0" max="100"
+                step="0.1"></label>
+            <label class="scene-slider">밝기<input id="scene-brightness" type="range" min="0" max="100"
+                step="0.1"></label>
+          </div>
+          <label class="hex-label" for="object-hex">HEX<span id="draft-preview" aria-hidden="true"></span><input
+              id="object-hex" maxlength="7" required pattern="#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})" autocomplete="off"
+              spellcheck="false" aria-label="HEX 색상 코드"></label>
+          <p id="save-error" class="error" role="alert"></p>
+          <div class="actions"><button id="cancel-object" type="button" class="secondary">취소</button><button
+              type="submit" class="primary">이 색 담기 ✓</button></div>
+        </form>
+      </dialog>
+      <!-- 当前空间完成后提示 -->
+      <dialog id="scene-done" class="done-dialog" aria-labelledby="done-title">
+        <h2 id="done-title">이 공간의 색을 모두 모았어요.</h2>
+        <p>다른 장소도 살펴볼까요?</p>
+
+        <div class="actions">
+          <button id="stay-scene" class="secondary" type="button">
+            여기 더 보기
+          </button>
+
+          <a class="primary" href="#explore-map">
+            다른 장소로 →
+          </a>
+        </div>
+      </dialog>
+
+
+    </section>
+  </main>
+  <noscript>
+    <p class="noscript-message">색 선택과 지도 탐색을 사용하려면 JavaScript를 활성화해 주세요.</p>
+  </noscript>
+  <script src="js/app.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/script.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/scene.js"></script>
+</body>
+
+</html>
