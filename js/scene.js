@@ -306,7 +306,7 @@ scene.objects.forEach((object) => {
   button.textContent = object.name;
 
   $("object-list").append(button);
-  targets.set(object.id, { link, button, check });
+  targets.set(object.id, link);
 
   link.addEventListener("click", (event) => {
     event.preventDefault();
@@ -410,7 +410,7 @@ function selectObject(object, trigger) {
   if (cameraState !== "overview") return;
   cameraState = "focusing";
   objectTrigger = trigger;
-  const hotspot = targets.get(object.id).link;
+  const hotspot = targets.get(object.id);
   hotspot.classList.add("is-camera-target");
   const [x, y] = object.mark;
   const destination = object.camera || [
@@ -520,7 +520,7 @@ window.addEventListener("keydown", (event) => {
 
 window.addEventListener("resize", () => {
   if (dialog.open && active) {
-    placeDialog(targets.get(active.id).link);
+    placeDialog(targets.get(active.id));
   }
 });
 
@@ -579,29 +579,17 @@ function render() {
 
   scene.objects.forEach((object) => {
     const record = findRecord(object);
-    const target = targets.get(object.id);
+    const hotspot = targets.get(object.id);
 
-    const visited = explored.includes(object.id);
-
-    target.link.style.setProperty(
+    hotspot.style.setProperty(
       "--object-color",
       record?.color || "#D5DED3"
     );
 
-    target.link.classList.toggle(
+    hotspot.classList.toggle(
       "is-collected",
       Boolean(record)
     );
-
-    target.check.style.display = visited ? "" : "none";
-
-    target.button.classList.toggle(
-      "is-collected",
-      visited
-    );
-
-    target.button.textContent =
-      object.name + (visited ? " ✓" : "");
   });
 
   $("scene-count").textContent = explored.length + " / " + scene.objects.length;

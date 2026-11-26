@@ -142,11 +142,16 @@
 }
 
 :where(#view-scene) .object-check{
+  display: none;
   fill: #354333;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 700;
   text-anchor: middle;
   pointer-events: none;
+}
+
+:where(#view-scene) .scene-object.is-collected .object-check{
+  display: inline;
 }
 
 /* 04. 物件辅助选择按钮 */
@@ -165,11 +170,6 @@
   background: #fffef9;
   color: #737b6c;
   font-size: 12px;
-}
-
-:where(#view-scene) .object-list button.is-collected{
-  border-color: #aab9a1;
-  background: #edf3e8;
 }
 
 :where(#view-scene) .scene-footer{
