@@ -4,32 +4,52 @@
   const views = new Map([...document.querySelectorAll('.app-view')].map(view => [view.id.replace('view-', ''), view]));
   let lastHash = null;
   let previousView = null;
-  const sceneNames = { home: '방', cafe: '카페', platform: '지하철역', carriage: '지하철 안' };
+  let previousScene = null;
+
+  function canonicalHash(hash) {
+    if (hash === '#explore') return '#explore-map';
+    if (hash === '#scene/carriage') return '#scene/train';
+    return hash;
+  }
 
   function parse(hash) {
     if (hash === '#color') return { view: 'color' };
-    if (hash === '#explore' || hash === '#explore-map') return { view: 'map', showMap: hash === '#explore-map' };
-    const match = /^#scene\/(home|cafe|platform|carriage)$/.exec(hash);
-    if (match) return { view: 'scene', sceneId: match[1] };
+    if (hash === '#explore-map') return { view: 'map' };
+    if (hash === '#report') return { view: 'report' };
+    if (hash === '#results' || hash === '#results/compare') {
+      return { view: 'results', comparing: hash === '#results/compare' };
+    }
+    const match = /^#scene\/([a-z]+)$/.exec(hash);
+    if (match && Object.hasOwn(window.ColorDay.sceneCatalog, match[1])) {
+      const sceneId = match[1];
+      return window.ColorDay.sceneCatalog[sceneId].ready
+        ? { view: 'scene', sceneId }
+        : { view: 'map', plannedId: sceneId };
+    }
     const id = hash.replace(/^#/, '');
     return { view: 'home', anchor: ['top', 'places', 'map', 'reality', 'final'].includes(id) ? id : 'top' };
   }
 
   function route() {
-    const hash = location.hash || '#top';
+    const hash = canonicalHash(location.hash) || '#top';
+    if (location.hash && hash !== location.hash) history.replaceState(null, '', hash);
     if (hash === lastHash) return;
     lastHash = hash;
     const state = parse(hash);
-    const changedView = previousView !== state.view;
+    const changedView = previousView !== state.view ||
+      (state.view === 'scene' && previousScene !== state.sceneId);
     document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
     views.forEach((element, name) => { element.hidden = name !== state.view; });
     document.body.dataset.view = state.view;
     document.title = state.view === 'color' ? '오늘의 색 선택 | Color of the Day'
       : state.view === 'map' ? '오늘의 길 | Color of the Day'
-      : state.view === 'scene' ? sceneNames[state.sceneId] + ' | Color of the Day'
-      : 'Color of the Day';
+      : state.view === 'report' ? '오늘의 색 리포트 | Color of the Day'
+      : state.view === 'scene' ? window.ColorDay.sceneCatalog[state.sceneId].name + ' | Color of the Day'
+          : 'Color of the Day';
     window.dispatchEvent(new CustomEvent('app:route', { detail: state }));
-    if (state.view !== 'home') window.scrollTo({ top: 0, behavior: 'instant' });
+    if (state.view !== 'home' && (state.view !== 'results' || changedView)) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
     requestAnimationFrame(() => {
       if (state.view === 'home') {
         const target = document.getElementById(state.anchor);
@@ -41,7 +61,7 @@
       }
       const root = views.get(state.view);
       const heading = state.view === 'map'
-        ? root.querySelector(state.showMap ? '.map-heading .brand' : '#intro-title')
+        ? root.querySelector('.map-heading .brand')
         : root.querySelector('h1');
       if (changedView && heading) {
         if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
@@ -49,12 +69,21 @@
       }
     });
     previousView = state.view;
+    previousScene = state.sceneId;
   }
 
-  function navigate(hash, replace = false) {
+  function navigate(hash, replace = false, trigger = null) {
+    hash = canonicalHash(hash);
     if (hash === location.hash) return;
-    history[replace ? 'replaceState' : 'pushState'](null, '', hash);
-    route();
+    const commit = () => {
+      history[replace ? 'replaceState' : 'pushState'](null, '', hash);
+      route();
+    };
+    const current = parse(canonicalHash(location.hash));
+    const next = parse(hash);
+    if (window.ColorDay.memoryMapTransition?.(current, next, trigger, commit)) return;
+    if (window.ColorDay.spaceTransition?.(current, next, trigger, commit)) return;
+    commit();
   }
 
   window.ColorDay = { navigate };
@@ -63,9 +92,12 @@
     const link = event.target.closest('a');
     if (!link || link.hasAttribute('download') || link.target === '_blank') return;
     const href = link.getAttribute('href') || '';
-    if (!/^#(?:top|places|map|reality|final|color|explore|explore-map|scene\/(?:home|cafe|platform|carriage))$/.test(href)) return;
+    if (!/^#(?:top|places|map|reality|final|color|explore|explore-map|results(?:\/compare)?)$/.test(href)) {
+      const scene = /^#scene\/([a-z]+)$/.exec(canonicalHash(href));
+      if (!scene || !Object.hasOwn(window.ColorDay.sceneCatalog, scene[1])) return;
+    }
     event.preventDefault();
-    navigate(href);
+    navigate(href, false, link);
   });
   window.addEventListener('hashchange', route);
   window.addEventListener('popstate', route);

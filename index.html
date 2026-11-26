@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/map.css">
   <link rel="stylesheet" href="css/scene.css">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/results.css">
 </head>
 
 <body id="top">
@@ -157,7 +158,7 @@
                   <h3>03. 나만의 하루 기록하기</h3>
                   <p>수집한 색으로 나만의 하루를 완성해 보세요.</p>
                 </div>
-                <a class="button button-dark" href="#explore">지도 탐색하기</a>
+                <a class="button button-dark" href="#explore-map">지도 탐색하기</a>
               </div>
               <div class="map-illustration" role="img" aria-label="건물과 나무가 있는 손그림 지도">
                 <div class="map-text"><strong>오늘은 어떤 길을 지나왔나요?</strong>
@@ -219,6 +220,9 @@
                 <i class="bubble b42"></i>
               </div>
             </div>
+            <div class="reality-compare-action">
+              <button id="reality-compare" type="button">기억과 실제 비교하기 →</button>
+            </div>
             <div class="info-grid">
               <article class="info-card">
                 <p>색으로 남긴 오늘의 기록<br>오늘 지나온 장소와 그곳에서 발견한 색들이 하나의 기록이 되었습니다.</p>
@@ -271,7 +275,7 @@
           <h1>오늘은 어떤 색이었나요?</h1>
 
           <p>
-            오늘을 떠올리며, 마음에 남은 색을 두 가지까지 골라 보세요.
+            오늘을 떠올리며, 마음에 남은 색을 두 가지 골라 보세요.
           </p>
         </header>
 
@@ -279,7 +283,7 @@
         <section class="color-stage" aria-label="오늘의 색 선택">
           <fieldset class="bubble-field color-field">
             <legend class="sr-only">
-              원을 눌러 최대 두 가지 색을 선택하세요.
+              원을 눌러 두 가지 색을 선택하세요.
             </legend>
           </fieldset>
         </section>
@@ -302,6 +306,12 @@
           <button class="primary-button" id="finish" type="button" disabled>
             선택 완료 →
           </button>
+
+          <div id="done-actions" class="memory-done-actions" hidden>
+            <p role="status">색 선택 완료</p>
+            <a id="memory-explore" class="primary-button" href="#explore-map">오늘의 공간 살펴보기 →</a>
+            <button id="reselect-memory" class="secondary-button" type="button">색 다시 고르기</button>
+          </div>
         </section>
 
         <p class="selection-hint" id="hint" aria-live="polite"></p>
@@ -329,12 +339,6 @@
               </button>
             </div>
 
-            <!-- 确认后才显示返回主页 -->
-            <div class="dialog-actions" id="done-actions" hidden>
-              <a class="primary-button" href="#places">
-                홈으로 돌아가기 →
-              </a>
-            </div>
           </div>
         </dialog>
 
@@ -392,18 +396,8 @@
 
 
     </section>
-    <section id="view-map" class="app-view map-view" aria-label="오늘의 지도" hidden><!-- 01. 黑色开场 -->
-      <section class="map-intro" id="map-intro" aria-labelledby="intro-title">
-        <h1 id="intro-title">오늘 어디를 지나왔나요?</h1>
-        <p>방문한 장소를 선택해 보세요.</p>
-
-        <button class="button" id="start-map" type="button">
-          지도 살펴보기 →
-        </button>
-      </section>
-
-      <!-- 02. 地图 -->
-      <div class="map-page" id="map-page" hidden>
+    <section id="view-map" class="app-view map-view" aria-label="오늘의 지도" hidden>
+      <div class="map-page" id="map-page">
         <header class="map-heading">
           <a class="brand" href="#map">
             Color of the Day
@@ -420,10 +414,10 @@
 
 
             <!-- 原始黑白地图 -->
-            <image href="images/town-map.svg" width="863" height="651" aria-hidden="true"></image>
+            <image class="map-artwork" href="images/town-map.svg" width="863" height="651" aria-hidden="true"></image>
 
             <!-- 房屋 -->
-            <a class="place" href="#place-status" data-place="home" aria-label="집 선택" style="--place-color: #f6cbe6;">
+            <a class="place" href="#scene/home" data-place="home" aria-label="집 선택" style="--place-color: #f6cbe6;">
               <polygon points="
               52,141 83,111 123,103 155,126
               155,175 120,197 52,177
@@ -431,7 +425,7 @@
             </a>
 
             <!-- 咖啡馆 -->
-            <a class="place" href="#place-status" data-place="cafe" aria-label="카페 선택" style="--place-color: #ffe5a2;">
+            <a class="place" href="#scene/cafe" data-place="cafe" aria-label="카페 선택" style="--place-color: #ffe5a2;">
               <polygon points="
               248,205 325,207 325,273
               312,284 233,282 232,246
@@ -439,13 +433,17 @@
             </a>
 
             <!-- 地铁站 -->
-            <a class="place" href="#place-status" data-place="station" aria-label="지하철역 선택"
+            <a class="place" href="#scene/platform" data-place="station" aria-label="지하철역 선택"
               style="--place-color: #d9c9f2;">
               <polygon points="
               397,259 516,254 532,272 521,275
               521,299 410,300 409,276 399,274
             "></polygon>
             </a>
+            <g class="map-walker" aria-hidden="true" hidden>
+              <circle r="6" fill="#f8f5e9" stroke="#596856" stroke-width="1.5"></circle>
+              <circle r="2" fill="#596856"></circle>
+            </g>
           </svg>
 
           <p class="map-tooltip" id="map-tooltip" aria-hidden="true" hidden></p>
@@ -458,11 +456,13 @@
           <p id="place-status" role="status">
             오늘 지나온 장소를 선택해 보세요.
           </p>
+          <a href="#reality">오늘의 색 확인하기 →</a>
 
-          <button class="text-button" id="clear-place" type="button" hidden>
-            선택 취소
-          </button>
         </footer>
+        <nav class="map-planned" aria-label="새 장소">
+          <a href="#scene/bus" data-planned-scene="bus">버스 <span>준비 중</span></a>
+          <a href="#scene/school" data-planned-scene="school">학교 <span>준비 중</span></a>
+        </nav>
       </div>
 
 
@@ -481,33 +481,34 @@
           <span id="scene-count" aria-label="색 수집 진행"></span>
         </header>
 
-        <p class="scene-instruction">사물 위에 마우스를 올려 살펴보고, 눌러서 색을 골라 보세요.</p>
+        <p class="scene-instruction">원하는 사물을 자유롭게 살펴보고 색을 선택해 보세요. 단, 한 공간에서는 하나의 사물만 기록할 수 있습니다.</p>
 
-        <!-- 场景原图及物件交互区域 -->
-        <div class="scene-canvas">
-          <svg id="scene-svg" viewbox="0 0 900 600" role="group" aria-label="색을 수집할 수 있는 공간"></svg>
+        <nav id="scene-nav" class="scene-nav" aria-label="장소 이동">
+          <a href="#scene/home">집</a>
+          <a href="#scene/cafe">카페</a>
+          <a href="#scene/platform">지하철역</a>
+          <a href="#scene/train">지하철 안</a>
+        </nav>
+
+        <div class="scene-layout">
+          <div class="scene-main">
+            <div class="scene-canvas">
+              <svg id="scene-svg" viewBox="0 0 900 600" role="group" aria-label="색을 수집할 수 있는 공간"></svg>
+            </div>
+            <div class="object-list" id="object-list" role="group" aria-label="살펴볼 사물"></div>
+            <footer class="scene-footer">
+              <p id="scene-status" role="status"></p>
+              <a id="next-scene" class="primary" href="#scene/train" hidden>지하철 안으로 →</a>
+              <a href="#reality">오늘의 색 확인하기 →</a>
+            </footer>
+          </div>
+
+          <aside class="scene-sidebar collection-section" aria-labelledby="collection-title">
+            <h2 id="collection-title">오늘 모은 색 <strong id="total-count">0</strong></h2>
+            <p id="collection-empty">장소마다 색 하나를 남겨 보세요.</p>
+            <div id="collection-tray" aria-live="polite"></div>
+          </aside>
         </div>
-
-        <!-- 小物件也可以通过下面的文字按钮选择 -->
-        <div class="object-list" id="object-list" role="group" aria-label="수집할 사물"></div>
-
-        <footer class="scene-footer">
-          <p id="scene-status" role="status"></p>
-
-          <a id="next-scene" class="primary" href="#scene/carriage" hidden>
-            지하철 안으로 →
-          </a>
-        </footer>
-
-        <!-- 所有场景共享的颜色记录 -->
-        <section class="collection-section" aria-label="오늘 모은 색">
-          <p>
-            오늘 모은 색
-            <strong id="total-count">0</strong>
-          </p>
-
-          <div id="collection-tray"></div>
-        </section>
       </div>
 
       <!-- 物件附近的选色面板 -->
@@ -534,7 +535,7 @@
       </dialog>
       <!-- 当前空间完成后提示 -->
       <dialog id="scene-done" class="done-dialog" aria-labelledby="done-title">
-        <h2 id="done-title">이 공간의 색을 모두 모았어요.</h2>
+        <h2 id="done-title">이 공간의 색을 남겼어요.</h2>
         <p>다른 장소도 살펴볼까요?</p>
 
         <div class="actions">
@@ -550,6 +551,39 @@
 
 
     </section>
+    <section id="view-results" class="app-view results-view" aria-labelledby="results-title" hidden>
+      <h1 id="results-title">Color of the Day</h1>
+      <div class="results-palette">
+        <section id="results-memory-row" class="results-row" aria-labelledby="results-memory-label" hidden>
+          <h2 id="results-memory-label">기억</h2>
+          <div id="results-memory-colors" class="results-colors"></div>
+        </section>
+        <section class="results-row" aria-labelledby="results-actual-label">
+          <h2 id="results-actual-label" hidden>실제</h2>
+          <div id="results-actual-colors" class="results-colors"></div>
+        </section>
+      </div>
+      <div class="results-actions">
+        <button id="results-compare" type="button">기억과 실제 비교하기 →</button>
+        <button id="results-restart" type="button" hidden>오늘 다시 바라보기</button>
+        <div id="results-report-action" class="results-report-action" hidden>
+          <p>오늘의 색 리포트를 확인해 볼까요?</p>
+          <button id="results-open-report" type="button">리포트 확인하기 →</button>
+        </div>
+        <a id="results-map" href="#explore-map" hidden>← 지도로</a>
+        <p id="results-error" role="alert"></p>
+      </div>
+    </section>
+    <section id="view-report" class="app-view results-view report-view" aria-labelledby="report-title" hidden>
+      <h1 id="report-title">Color of the Day</h1>
+      <div class="results-palette">
+        <div id="report-colors" class="results-colors" aria-label="오늘의 색 리포트"></div>
+      </div>
+      <div class="results-actions">
+        <p>오늘도 당신만의 색으로 기억됩니다.</p>
+        <button id="report-home" type="button">처음으로 돌아가기 →</button>
+      </div>
+    </section>
   </main>
   <noscript>
     <p class="noscript-message">색 선택과 지도 탐색을 사용하려면 JavaScript를 활성화해 주세요.</p>
@@ -559,6 +593,8 @@
   <script src="js/script.js"></script>
   <script src="js/map.js"></script>
   <script src="js/scene.js"></script>
+  <script src="js/map-transition.js"></script>
+  <script src="js/results.js"></script>
 </body>
 
 </html>

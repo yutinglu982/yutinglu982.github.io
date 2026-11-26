@@ -226,7 +226,7 @@ if (scrollLink && memorySection) {
         </div>
 
         <div class="memory-next-actions">
-          <a class="memory-start-button" href="#explore">
+          <a class="memory-start-button" href="#map">
             오늘의 길 살펴보기
             <span aria-hidden="true">→</span>
           </a>

@@ -1095,3 +1095,31 @@
         margin-bottom: 12px;
     }
 }
+:where(#view-color) .memory-done-actions {
+    display: grid;
+    justify-items: stretch;
+    gap: 6px;
+    text-align: center;
+}
+
+:where(#view-color) .memory-done-actions p {
+    margin: 0 0 2px;
+    color: #485043;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+:where(#view-color) .memory-done-actions .primary-button {
+    margin: 0;
+    white-space: nowrap;
+}
+
+:where(#view-color) .memory-done-actions .secondary-button {
+    justify-self: center;
+}
+
+@media (max-width: 600px) {
+    :where(#view-color) .memory-done-actions {
+        width: 100%;
+    }
+}

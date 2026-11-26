@@ -28,55 +28,11 @@
   cursor: pointer;
 }
 
-/* 02. 黑色开场 */
-:where(#view-map) .map-intro{
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  padding: 32px;
-  background: #111;
-  color: #fff;
-  text-align: center;
-}
-
-:where(#view-map) .map-intro h1{
-  margin: 0;
-  font-size: clamp(28px, 4vw, 52px);
-  letter-spacing: -1px;
-}
-
-:where(#view-map) .map-intro p{
-  margin: 0 0 12px;
-  color: #deded5;
-  font-size: 15px;
-  line-height: 1.7;
-}
-
-:where(#view-map) .button{
-  padding: 12px 22px;
-  border: 1px solid #bac6b5;
-  border-radius: 9px;
-  background: #deeadc;
-  color: #30382f;
-  transition:
-    background-color 0.2s ease,
-    transform 0.2s ease;
-}
-
-:where(#view-map) .button:hover{
-  background: #cedfc9;
-  transform: translateY(-1px);
-}
-
 /* 03. 地图页面 */
 :where(#view-map) .map-page{
   max-width: 1200px;
   margin: auto;
   padding: 20px 24px;
-  animation: map-enter 1s ease both;
 }
 
 :where(#view-map) .map-heading{
@@ -214,17 +170,6 @@
 }
 
 /* 07. 淡入 */
-@keyframes map-enter {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-/* 08. 小屏幕 */
 @media (max-width: 600px) {
   :where(#view-map) .map-page{
     padding: 16px 12px;
@@ -250,12 +195,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :where(#view-map) .map-page{
-    animation: none;
-  }
-
-  :where(#view-map) .place polygon,
-:where(#view-map) .button{
+  :where(#view-map) .place polygon{
     transition: none;
   }
 }/* 默认保留淡色，鼠标悬停时加深 */
@@ -298,4 +238,124 @@
   font-size: 12px;
   white-space: nowrap;
   box-shadow: 0 4px 14px rgb(48 56 47 / 6%);
+}
+/* Shared map and room transition, painted above the routed views. */
+.space-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.space-transition-paper {
+  position: absolute;
+  inset: 0;
+  background: #f8f6ee;
+  opacity: 0;
+}
+
+.space-transition-sheet {
+  position: absolute;
+  transform-origin: 0 0;
+  perspective: 1000px;
+}
+
+.space-transition-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+  background: #fffef9;
+  backface-visibility: hidden;
+}
+
+.space-transition-leaf:first-child {
+  left: 0;
+  transform-origin: right center;
+}
+
+.space-transition-leaf:last-child {
+  right: 0;
+  transform-origin: left center;
+}
+
+.space-transition-leaf svg {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  max-width: none;
+  display: block;
+}
+
+.space-transition-leaf:first-child svg { left: 0; }
+.space-transition-leaf:last-child svg { right: 0; }
+
+
+:where(#view-map) .map-building-art {
+  opacity: 0;
+  pointer-events: none;
+  transform-box: view-box;
+  transition: opacity .22s ease, transform .24s ease;
+}
+
+#view-map .place polygon {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill-opacity .22s ease, transform .24s ease;
+}
+
+#view-map .place:is(:hover, :focus-visible) .map-building-art,
+#view-map .place:is(:hover, :focus-visible) polygon {
+  transform: scale(1.045);
+}
+
+#view-map .place:is(:hover, :focus-visible) .map-building-art {
+  opacity: 1;
+}
+
+#view-map .place:is(:hover, :focus-visible) polygon {
+  fill-opacity: .29;
+}
+
+.map-walker {
+  pointer-events: none;
+}
+
+:where(#view-map) .map-planned {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+:where(#view-map) .map-planned a {
+  padding: 7px 11px;
+  border: 1px solid #dfe2d8;
+  border-radius: 8px;
+  background: #fffef9;
+}
+
+:where(#view-map) .map-planned span {
+  margin-left: 4px;
+  color: #687366;
+  font-size: 11px;
+}
+
+:where(#view-map) .map-planned [aria-current="page"] {
+  border-color: #91a387;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #view-map .place polygon,
+  :where(#view-map) .map-building-art {
+    transition: none;
+  }
+  #view-map .place:is(:hover, :focus-visible) :is(polygon, .map-building-art) {
+    transform: none;
+  }
 }

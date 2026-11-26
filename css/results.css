@@ -1,0 +1,285 @@
+body:is([data-view="results"], [data-view="report"]) {
+  background: #f9f8d9;
+}
+
+.results-view {
+  min-height: 100svh;
+  box-sizing: border-box;
+  padding: clamp(26px, 5vw, 40px) 24px 40px;
+  background: #f9f8d9;
+  color: #272823;
+  --result-tile: clamp(82px, 15vw, 162px);
+  --result-gap: clamp(14px, 4.5vw, 56px);
+}
+
+.results-view h1 {
+  margin: 0;
+  color: #ed963e;
+  text-align: center;
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 800;
+  font-style: italic;
+  line-height: 1.1;
+}
+
+.results-palette {
+  width: min(100%, 850px);
+  margin: clamp(95px, 25svh, 178px) auto 0;
+  display: grid;
+  gap: clamp(44px, 9svh, 66px);
+}
+
+.results-row {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 4vw, 44px);
+}
+
+.results-row h2 {
+  flex: 0 0 2em;
+  margin: 0;
+  font-size: clamp(16px, 2.5vw, 24px);
+  white-space: nowrap;
+}
+
+.results-colors {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--result-gap);
+}
+
+.results-tile {
+  position: relative;
+  width: var(--result-tile);
+}
+
+.results-card {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  place-items: center;
+  padding: 0;
+  border: 3px solid #7e8178;
+  border-radius: 8px;
+  background: #f9f8d9;
+  cursor: pointer;
+  transition: transform .24s ease;
+}
+
+.results-circle {
+  width: 41%;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 3px solid #7e8178;
+  border-radius: 50%;
+  background: var(--record-color);
+  transition: transform .42s cubic-bezier(.4,0,.2,1), border-color .25s ease;
+}
+
+.results-view:not(.report-view, .is-closing, .is-filling) .results-card:is(:hover, :focus-visible) {
+  transform: translateY(-10px);
+}
+
+.results-view:not(.report-view, .is-closing, .is-filling) .results-card[aria-expanded="true"] {
+  transform: translateY(-22px) scale(1.065);
+}
+
+.results-view.is-comparing .results-card { transform: none; }
+.results-view.is-comparing .results-card[aria-expanded="true"] {
+  transform: translateY(-13px);
+}
+
+.results-view:is(.is-filling, .is-comparing) .results-circle {
+  transform: scale(3.65);
+  border-color: transparent;
+}
+
+.results-tile:has(.results-card[aria-expanded="true"]) { z-index: 2; }
+
+.results-note {
+  position: absolute;
+  z-index: 2;
+  top: var(--note-top, calc(100% + 7px));
+  left: var(--note-left, 0px);
+  width: max-content;
+  max-width: min(210px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border: 1px solid #b6b6ad;
+  border-radius: 18px;
+  background: #d8d8d0;
+  color: #353632;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-5px);
+  transition: opacity .18s ease, transform .18s ease, visibility .18s;
+  pointer-events: none;
+}
+
+.results-note::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: calc(var(--note-arrow, 50%) - 4px);
+  width: 8px;
+  height: 8px;
+  border-top: 1px solid #b6b6ad;
+  border-left: 1px solid #b6b6ad;
+  background: #d8d8d0;
+  transform: rotate(45deg);
+}
+
+.results-note.is-above::before {
+  top: auto;
+  bottom: -5px;
+  transform: rotate(225deg);
+}
+
+.results-card[aria-expanded="true"] + .results-note {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.results-empty {
+  margin: 0;
+  color: #626355;
+  font-size: 14px;
+}
+
+.results-actions {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: clamp(56px, 10svh, 84px);
+}
+
+.results-actions button,
+.reality-compare-action button {
+  background: #d2d2ca;
+  color: #282923;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 20px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.reality-compare-action {
+  display: flex;
+  justify-content: center;
+  margin: 24px 0 0;
+}
+
+.reality-compare-action button:focus-visible {
+  outline: 2px solid #565d4f;
+  outline-offset: 4px;
+}
+
+.results-actions button:disabled { cursor: default; }
+.results-actions a { color: #535447; }
+.results-actions p { margin: 0; }
+
+.results-view :focus-visible {
+  outline: 2px solid #565d4f;
+  outline-offset: 4px;
+}
+
+.results-view h1:focus {
+  outline: none;
+}
+
+#view-results.is-comparing {
+  --result-tile: clamp(82px, 18vw, 120px);
+  --result-gap: clamp(12px, 3vw, 32px);
+  overflow-x: clip;
+}
+
+#view-results.is-comparing .results-palette {
+  width: min(100%, 900px);
+  margin-top: clamp(36px, 9svh, 72px);
+  gap: clamp(26px, 6svh, 52px);
+}
+
+#view-results.is-comparing .results-row {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+#view-results.is-comparing .results-colors {
+  width: 100%;
+}
+
+#view-results.is-comparing .results-actions {
+  margin-top: clamp(36px, 7svh, 64px);
+}
+
+.results-view.is-revealing #results-memory-row { animation: results-in .45s ease both; }
+
+@keyframes results-in {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (max-width: 560px) {
+  .results-view { --result-gap: 10px; }
+  .results-view { padding-inline: 16px; }
+  .results-row { gap: 8px; }
+  .results-note { max-width: 158px; padding-inline: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .results-view *,
+  .results-view.is-revealing #results-memory-row {
+    animation: none;
+    transition: none;
+  }
+}
+
+.results-report-action {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin-block-start: 12px;
+  text-align: center;
+}
+
+.report-view .results-card {
+  background: transparent;
+  transform: none;
+}
+
+.report-view .results-card[aria-expanded="true"] {
+  transform: translateY(-20px);
+}
+
+.report-view .results-card[aria-expanded="true"] .results-circle {
+  transform: scale(1.28);
+}
+
+.report-view .results-note {
+  border-radius: 46% 48% 43% 45% / 36% 48% 39% 46%;
+  padding: 15px 20px;
+}
+
+.report-view .results-actions {
+  margin-top: clamp(92px, 16svh, 128px);
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .report-view .results-note {
+    padding-inline: 13px;
+  }
+}

@@ -265,7 +265,10 @@ $("editor-apply").addEventListener("click", () => {
 /* 08. 更新气泡、计数和底部颜色槽 */
 function update() {
   $("count").textContent = `${selected.size} / 2`;
-  $("finish").disabled = !selected.size || completed;
+  $("finish").disabled = selected.size !== 2 || completed;
+  $("finish").hidden = completed;
+  $("done-actions").hidden = !completed;
+  $("hint").hidden = completed;
 
   bubbles.forEach((bubble) => {
     const chosen = selected.has(bubble);
@@ -329,13 +332,13 @@ function update() {
     selected.size === 2
       ? "두 가지 색을 골랐어요. 완료하거나 ×로 선택을 취소해 주세요."
       : selected.size === 1
-        ? "한 가지 더 고르거나 선택을 완료해도 좋아요."
-        : "원을 눌러 원하는 색을 두 가지까지 선택해 주세요.";
+        ? "한 가지 색을 더 골라 주세요."
+        : "원을 눌러 원하는 색을 두 가지 골라 주세요.";
 }
 
 /* 09. 最终确认弹框 */
 $("finish").addEventListener("click", () => {
-  if (!selected.size || completed) return;
+  if (selected.size !== 2 || completed) return;
 
   $("confirmation-colors").replaceChildren();
 
@@ -357,9 +360,6 @@ $("finish").addEventListener("click", () => {
   $("confirm-description").textContent =
     "수정하려면 돌아가서 선택한 색을 바꿀 수 있어요.";
 
-  $("confirm-actions").hidden = false;
-  $("done-actions").hidden = true;
-
   confirmDialog.showModal();
   $("edit-selection").focus();
 });
@@ -369,10 +369,9 @@ $("edit-selection").addEventListener("click", () => {
   confirmDialog.close();
 });
 
-/* 确认后才显示返回主页 */
 /* 最终确认：保存颜色及其对应的气泡编号 */
 $("confirm-selection").addEventListener("click", () => {
-  if (selected.size === 0) return;
+  if (selected.size !== 2 || completed) return;
 
   const colors = [...selected].map((bubble) => ({
     bubbleId: [...bubble.classList].find(
@@ -406,24 +405,14 @@ $("confirm-selection").addEventListener("click", () => {
   completed = true;
   update();
 
-  $("confirm-title").textContent =
-    "오늘의 색을 기억했어요.";
-
-  $("confirm-description").textContent =
-    "홈으로 돌아가 오늘 지나온 공간을 살펴보세요.";
-
-  $("confirm-actions").hidden = true;
-  $("done-actions").hidden = false;
-
-  const homeLink = $("done-actions").querySelector("a");
-
-  homeLink.href = "#places";
-  homeLink.textContent = "홈에서 이어가기 →";
-  homeLink.focus();
+  confirmDialog.close();
+  $("memory-explore").focus({ preventScroll: true });
 });
 
-confirmDialog.addEventListener("cancel", (event) => {
-  if (completed) event.preventDefault();
+$("reselect-memory").addEventListener("click", () => {
+  completed = false;
+  update();
+  selected.values().next().value?.focus({ preventScroll: true });
 });
 
 update();
@@ -448,8 +437,7 @@ function restoreMemory() {
       selected.add(bubble);
     }
   } catch(error) { /* Keep existing saved data untouched. */ }
-  $('confirm-actions').hidden = false;
-  $('done-actions').hidden = true;
+  completed = selected.size === 2;
   update();
 }
 window.addEventListener('app:route', event => { if(event.detail.view === 'color') restoreMemory(); });
