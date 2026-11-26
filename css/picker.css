@@ -1,0 +1,1125 @@
+/* 01. 页面基础与标题 */
+#view-color{
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    padding: 48px 32px;
+}
+
+:where(#view-color) .picker-page{
+    width: 100%;
+    max-width: 1200px;
+    margin: auto;
+}
+
+:where(#view-color) .picker-page [hidden]{
+    display: none !important;
+}
+
+:where(#view-color) .picker-heading{
+    margin-bottom: 32px;
+    text-align: center;
+}
+
+:where(#view-color) .picker-brand{
+    display: inline-block;
+    margin-bottom: 24px;
+    color: var(--orange);
+    font-size: 18px;
+    font-weight: 900;
+    font-style: italic;
+}
+
+:where(#view-color) .picker-heading h1{
+    margin: 0 0 12px;
+    font-size: clamp(25px, 3vw, 36px);
+    letter-spacing: -1px;
+}
+
+:where(#view-color) .picker-heading p{
+    margin: 0;
+    color: #858585;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* 02. 共用首页的画布、气泡布局和动画 */
+:where(#view-color) .color-stage{
+    padding: 20px 24px 26px;
+    border-radius: 7px;
+    background: var(--pale-yellow);
+    overflow: hidden;
+}
+
+:where(#view-color) .color-stage .color-circle{
+    background: transparent;
+    opacity: 0.8;
+    overflow: visible;
+}
+
+/* 鼠标进入或键盘操作时暂停，方便选色 */
+:where(#view-color) .color-stage:hover .bubble,
+:where(#view-color) .color-stage:focus-within .bubble{
+    animation-play-state: paused;
+}
+
+/* 04. 选中边框和对勾 */
+:where(#view-color) .color-stage .is-selected{
+    outline: 3px solid #bcbcbc;
+    outline-offset: 5px;
+    animation-play-state: paused;
+}
+
+:where(#view-color) .color-stage .color-circle:has(input:focus-visible){
+    outline: 3px solid #777;
+    outline-offset: 5px;
+}
+
+:where(#view-color) .color-stage .color-circle .selection-check{
+    position: absolute;
+    inset: auto -3px -3px auto;
+    z-index: 2;
+    display: none;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #444;
+    color: #fff;
+    font-size: 12px;
+    pointer-events: none;
+}
+
+:where(#view-color) .color-stage .is-selected .selection-check{
+    display: grid;
+}
+
+/* 选满后，其他气泡稍微淡化 */
+:where(#view-color) .color-stage .is-unavailable{
+    opacity: 0.65;
+    cursor: default;
+}
+
+:where(#view-color) .color-stage input:disabled{
+    cursor: default;
+}
+
+:where(#view-color) .color-stage .is-unavailable:hover{
+    transform: none;
+    z-index: auto;
+}
+
+/* 05. 底部选择操作栏 */
+:where(#view-color) .selection-toolbar{
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 24px;
+    margin-top: 28px;
+}
+
+:where(#view-color) .back-link{
+    justify-self: start;
+    padding-block: 12px;
+    color: #777;
+    font-size: 14px;
+}
+
+:where(#view-color) .back-link:hover{
+    color: #111;
+}
+
+:where(#view-color) .selection-summary{
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+:where(#view-color) .selection-summary p{
+    margin: 0;
+    color: #888;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+:where(#view-color) .selection-summary strong{
+    margin-left: 6px;
+    color: #333;
+}
+
+:where(#view-color) .selected-slots{
+    display: flex;
+    gap: 12px;
+}
+
+:where(#view-color) .empty-slot,
+:where(#view-color) .selected-chip{
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+}
+
+:where(#view-color) .empty-slot{
+    border: 1px dashed #ccc;
+    background: #fafafa;
+}
+
+:where(#view-color) .selected-chip{
+    position: relative;
+}
+
+:where(#view-color) .chip-swatch{
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    opacity: 0.8;
+}
+
+:where(#view-color) .remove-color{
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid #ddd;
+    border-radius: 50%;
+    background: #fff;
+    color: #666;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+:where(#view-color) .remove-color:hover{
+    background: #eee;
+}
+
+/* 06. 通用按钮 */
+:where(#view-color) .primary-button,
+:where(#view-color) .secondary-button{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 7px;
+    background: #222;
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+:where(#view-color) .selection-toolbar .primary-button{
+    justify-self: end;
+}
+
+:where(#view-color) .primary-button:hover{
+    background: #444;
+}
+
+:where(#view-color) .primary-button:disabled{
+    background: #eee;
+    color: #aaa;
+    cursor: default;
+}
+
+:where(#view-color) .selection-hint{
+    margin: 18px 0 0;
+    color: #888;
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+/* 07. 完成结果页 */
+:where(#view-color) .result-panel{
+    padding: 64px 24px;
+    border-radius: 12px;
+    background: var(--pale-yellow);
+    text-align: center;
+}
+
+:where(#view-color) .result-eyebrow{
+    color: #9c9276;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+:where(#view-color) .result-panel h2{
+    margin: 16px 0 12px;
+    font-size: clamp(26px, 3vw, 36px);
+    letter-spacing: -1px;
+}
+
+:where(#view-color) .result-panel h2:focus{
+    outline: none;
+}
+
+:where(#view-color) .result-panel>p:not(.result-eyebrow){
+    color: #888;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+:where(#view-color) .result-colors{
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 32px;
+    margin: 40px 0;
+}
+
+:where(#view-color) .result-swatch{
+    width: clamp(88px, 12vw, 140px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    opacity: 0.8;
+}
+
+:where(#view-color) .result-value{
+    margin: 16px 0 0;
+    color: #888;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+:where(#view-color) .result-actions{
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+:where(#view-color) .secondary-button{
+    border: 1px solid #d8d5c9;
+    background: transparent;
+    color: #666;
+}
+
+:where(#view-color) .secondary-button:hover{
+    background: rgb(0 0 0 / 3%);
+}
+
+/* 08. 键盘操作反馈 */
+:where(#view-color) .picker-page a:focus-visible,
+:where(#view-color) .picker-page button:focus-visible{
+    outline: 2px solid #777;
+    outline-offset: 4px;
+}
+
+/* 09. 小屏幕 */
+@media (max-width: 600px) {
+    #view-color{
+        padding: 32px 16px;
+    }
+
+    :where(#view-color) .picker-heading p{
+        font-size: 12px;
+    }
+
+    :where(#view-color) .selection-toolbar{
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    :where(#view-color) .selection-summary{
+        grid-column: 1 / -1;
+        grid-row: 1;
+        justify-content: center;
+    }
+
+    :where(#view-color) .back-link{
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    :where(#view-color) .selection-toolbar .primary-button{
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    :where(#view-color) .color-stage .color-circle .selection-check{
+        width: 16px;
+        height: 16px;
+        font-size: 9px;
+    }
+
+    :where(#view-color) .result-panel{
+        padding: 40px 16px;
+    }
+}
+
+/* ==============================
+   统一选色页的视觉
+   ============================== */
+#view-color{
+    --ui-ink: #30382f;
+    --ui-muted: #818578;
+    --ui-line: #dfE2d8;
+    --ui-green: #deeadc;
+    --ui-green-hover: #cedfc9;
+    --ui-paper: #fffef9;
+
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 48px 32px;
+    background: #fff;
+    color: var(--ui-ink);
+}
+
+:where(#view-color) .picker-page{
+    width: 100%;
+    max-width: 1200px;
+    margin: auto;
+}
+
+:where(#view-color) .picker-page [hidden]{
+    display: none !important;
+}
+
+/* 01. 标题：缩小品牌，标题居中，增加留白 */
+:where(#view-color) .picker-heading{
+    max-width: 680px;
+    margin: 0 auto 32px;
+    text-align: center;
+}
+
+:where(#view-color) .picker-brand{
+    display: inline-block;
+    margin-bottom: 20px;
+    color: var(--orange, #ff974b);
+    font-size: 17px;
+    font-weight: 800;
+    font-style: italic;
+    letter-spacing: -0.4px;
+    text-decoration: none;
+}
+
+:where(#view-color) .picker-heading h1{
+    margin: 0 0 12px;
+    color: var(--ui-ink);
+    font-size: clamp(25px, 3vw, 36px);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -1.1px;
+}
+
+:where(#view-color) .picker-heading>p{
+    margin: 0;
+    color: var(--ui-muted);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.8;
+}
+
+/* 02. 保留首页画布颜色 */
+:where(#view-color) .color-stage{
+    padding: 20px 24px 26px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--pale-yellow, #fffdf0);
+}
+
+/* 03. 底部操作栏：集中成一张轻巧的卡片 */
+:where(#view-color) .selection-toolbar{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+
+    width: min(100%, 640px);
+    margin: 24px auto 0;
+    padding: 18px 22px;
+
+    border: 1px solid var(--ui-line);
+    border-radius: 14px;
+    background: var(--ui-paper);
+    box-shadow: 0 5px 18px rgb(48 56 47 / 3%);
+}
+
+/* 按目前流程，确认后才显示回主页 */
+:where(#view-color) .selection-toolbar .back-link{
+    display: none;
+}
+
+:where(#view-color) .selection-summary{
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+:where(#view-color) .selection-summary p{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--ui-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+:where(#view-color) .selection-summary strong{
+    margin: 0;
+    color: var(--ui-ink);
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+:where(#view-color) .selected-slots{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* 空槽 */
+:where(#view-color) .empty-slot{
+    display: block;
+    width: 32px;
+    height: 32px;
+    border: 1px dashed #d4d9cc;
+    border-radius: 50%;
+    background: #f5f6ef;
+}
+
+/* 已选颜色：颜色与取消键放在同一个胶囊内 */
+:where(#view-color) .selected-chip{
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: auto;
+    height: 34px;
+    padding: 4px 5px 4px 4px;
+    border: 1px solid var(--ui-line);
+    border-radius: 999px;
+    background: #fff;
+}
+
+:where(#view-color) .chip-swatch{
+    display: block;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    opacity: 0.8;
+}
+
+:where(#view-color) .remove-color{
+    position: static;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #858b7e;
+    font: inherit;
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        background-color 0.18s ease,
+        color 0.18s ease;
+}
+
+:where(#view-color) .remove-color:hover{
+    background: #eff2e9;
+    color: var(--ui-ink);
+}
+
+:where(#view-color) .selection-hint{
+    max-width: 640px;
+    margin: 12px auto 0;
+    color: #929687;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.8;
+    text-align: center;
+}
+
+/* 04. 共用按钮：操作栏与两个弹框保持一致 */
+:where(#view-color) .primary-button,
+:where(#view-color) .secondary-button{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    min-height: 44px;
+    margin: 0;
+    padding: 11px 22px;
+
+    border: 1px solid #bac6b5;
+    border-radius: 9px;
+    background: var(--ui-green);
+    color: var(--ui-ink);
+
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+
+    transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.18s ease;
+}
+
+/* 鼠标移入轻轻上浮 */
+:where(#view-color) .primary-button:not(:disabled):hover{
+    border-color: #a5b69d;
+    background: var(--ui-green-hover);
+    box-shadow: 0 4px 10px rgb(70 90 60 / 8%);
+    transform: translateY(-1px);
+}
+
+/* 按下时回落 */
+:where(#view-color) .primary-button:not(:disabled):active,
+:where(#view-color) .secondary-button:not(:disabled):active{
+    box-shadow: none;
+    transform: translateY(1px);
+}
+
+/* 修改按钮：同样的形状，更轻的底色 */
+:where(#view-color) .secondary-button{
+    border-color: #d6dacd;
+    background: #fffef9;
+    color: #737b6c;
+}
+
+:where(#view-color) .secondary-button:hover{
+    border-color: #bcc6b5;
+    background: #f1f4eb;
+    transform: translateY(-1px);
+}
+
+/* 没有选择时按钮保持安静 */
+:where(#view-color) .primary-button:disabled{
+    border-color: #e3e6dc;
+    background: #f0f2eb;
+    color: #adb3a5;
+    box-shadow: none;
+    transform: none;
+    cursor: default;
+}
+
+/* 05. 弹框：保留白色卡片和清楚的边框 */
+:where(#view-color) .confirmation-dialog{
+    width: min(460px, calc(100% - 32px));
+    max-height: calc(100svh - 40px);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+
+    border: 2px solid #485043;
+    border-radius: 12px;
+    background: var(--ui-paper);
+    color: var(--ui-ink);
+    box-shadow: 0 20px 60px rgb(40 48 35 / 12%);
+}
+
+:where(#view-color) .confirmation-dialog::backdrop{
+    background: rgb(42 48 35 / 18%);
+}
+
+:where(#view-color) .confirmation-content{
+    padding: 34px 30px 30px;
+    text-align: left;
+}
+
+:where(#view-color) .confirmation-content h2{
+    margin: 0 0 14px;
+    color: var(--ui-ink);
+    font-size: clamp(21px, 2.4vw, 26px);
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: -0.7px;
+}
+
+:where(#view-color) .confirmation-content>p{
+    margin: 0;
+    color: #818578;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* 弹框内的颜色预览 */
+:where(#view-color) .confirmation-colors{
+    display: flex;
+    justify-content: flex-start;
+    gap: 12px;
+    margin: 24px 0;
+}
+
+:where(#view-color) .confirmation-swatch{
+    display: block;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    opacity: 0.8;
+}
+
+/* 两次弹框使用同一套按钮 */
+:where(#view-color) .dialog-actions{
+    display: flex;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* 06. 选中勾保持在圆内 */
+:where(#view-color) .color-stage .color-circle .selection-check{
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #354333;
+    font-size: clamp(12px, 2vw, 25px);
+    font-weight: 800;
+    text-shadow: 0 1px 3px rgb(255 255 255 / 80%);
+    pointer-events: none;
+}
+
+:where(#view-color) .color-stage .selection-check[hidden]{
+    display: none !important;
+}
+
+:where(#view-color) .color-stage .is-selected{
+    outline: 2px solid #aeb8a8;
+    outline-offset: 4px;
+    animation-play-state: paused;
+}
+
+/* 07. 键盘焦点 */
+:where(#view-color) .picker-page a:focus-visible,
+:where(#view-color) .picker-page button:focus-visible{
+    outline: 2px solid #71836a;
+    outline-offset: 4px;
+}
+
+/* 08. 小屏幕 */
+@media (max-width: 600px) {
+    #view-color{
+        padding: 32px 16px;
+    }
+
+    :where(#view-color) .picker-heading{
+        margin-bottom: 24px;
+    }
+
+    :where(#view-color) .picker-brand{
+        margin-bottom: 16px;
+        font-size: 16px;
+    }
+
+    :where(#view-color) .picker-heading>p{
+        font-size: 12px;
+    }
+
+    :where(#view-color) .selection-toolbar{
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 16px;
+        padding: 18px 16px;
+    }
+
+    :where(#view-color) .selection-summary{
+        justify-content: center;
+        width: 100%;
+    }
+
+    :where(#view-color) .selection-toolbar>.primary-button{
+        width: 100%;
+    }
+
+    :where(#view-color) .confirmation-content{
+        padding: 28px 22px;
+    }
+}
+
+/* 09. 减少动态效果 */
+@media (prefers-reduced-motion: reduce) {
+
+    :where(#view-color) .primary-button,
+:where(#view-color) .secondary-button,
+:where(#view-color) .remove-color{
+        transition: none;
+    }
+
+    :where(#view-color) .primary-button:not(:disabled):hover,
+:where(#view-color) .secondary-button:hover,
+:where(#view-color) .primary-button:not(:disabled):active,
+:where(#view-color) .secondary-button:not(:disabled):active{
+        transform: none;
+    }
+}
+
+/* 同屏显示：标题、气泡画布、底部选择栏 */
+#view-color{
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 16px 24px;
+}
+
+/*
+ * 根据窗口高度限制整体宽度。
+ * 画布保留原来的比例，气泡仍然是圆形。
+ */
+:where(#view-color) .picker-page{
+    width: min(100%,
+            1200px,
+            calc((100svh - 280px) * 2.02 + 36px));
+    margin: auto;
+}
+
+/* 缩小顶部标题和间距 */
+:where(#view-color) .picker-heading{
+    margin-bottom: 16px;
+}
+
+:where(#view-color) .picker-brand{
+    margin-bottom: 8px;
+    font-size: 15px;
+}
+
+:where(#view-color) .picker-heading h1{
+    margin-bottom: 8px;
+    font-size: clamp(22px, 2.2vw, 28px);
+    line-height: 1.3;
+    letter-spacing: -0.7px;
+}
+
+:where(#view-color) .picker-heading>p{
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* 减少画布周围留白 */
+:where(#view-color) .color-stage{
+    padding: 12px 18px 18px;
+}
+
+/* 收紧底部操作栏 */
+:where(#view-color) .selection-toolbar{
+    width: min(100%, 640px);
+    margin-top: 14px;
+    padding: 12px 18px;
+}
+
+:where(#view-color) .selection-hint{
+    margin-top: 8px;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* 小屏幕或很矮的窗口允许自然滚动，避免控件过小 */
+@media (max-width: 600px),
+(max-height: 550px) {
+    #view-color{
+        padding: 20px 16px;
+    }
+
+    :where(#view-color) .picker-page{
+        width: 100%;
+    }
+}
+
+/* 01. 气泡改为按钮，不再打开系统选色框 */
+:where(#view-color) .color-stage .bubble-button{
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--paint, var(--c));
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+:where(#view-color) .color-stage .bubble-button:hover:not(:disabled){
+    transform: scale(1.09);
+    z-index: 4;
+}
+
+:where(#view-color) .color-stage .bubble-button:disabled{
+    cursor: default;
+}
+
+:where(#view-color) .color-stage .bubble-button:focus-visible{
+    outline: 2px solid #71836a;
+    outline-offset: 4px;
+}
+
+:where(#view-color) .color-stage .bubble-button .selection-check{
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #354333;
+    font-size: clamp(12px, 2vw, 25px);
+    font-weight: 800;
+    pointer-events: none;
+}
+
+:where(#view-color) .color-stage .selection-check[hidden]{
+    display: none !important;
+}
+
+/* 02. 自定义选色卡片 */
+:where(#view-color) .color-editor{
+    width: min(380px, calc(100% - 32px));
+    max-height: calc(100svh - 32px);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 2px solid #485043;
+    border-radius: 12px;
+    background: #fffef9;
+    color: #30382f;
+    box-shadow: 0 20px 60px rgb(40 48 35 / 12%);
+}
+
+:where(#view-color) .color-editor::backdrop{
+    background: rgb(42 48 35 / 18%);
+}
+
+:where(#view-color) .color-editor .confirmation-content{
+    padding: 24px;
+}
+
+:where(#view-color) .color-editor h2{
+    margin: 0 0 8px;
+    font-size: 22px;
+}
+
+:where(#view-color) .color-editor .confirmation-content>p{
+    margin: 0 0 18px;
+    color: #818578;
+    font-size: 13px;
+}
+
+/* 03. 颜色渐变区 */
+:where(#view-color) .color-square{
+    position: relative;
+    height: 170px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+
+    background:
+        linear-gradient(to top, #000, transparent),
+        linear-gradient(to right, #fff, transparent),
+        hsl(var(--editor-hue, 0) 100% 50%);
+
+    touch-action: none;
+    cursor: crosshair;
+}
+
+:where(#view-color) .color-cursor{
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px #555;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+/* 04. 色相、饱和度、亮度滑条 */
+:where(#view-color) .editor-slider{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #818578;
+    font-size: 12px;
+}
+
+:where(#view-color) .editor-slider input{
+    width: 100%;
+    min-height: 24px;
+    margin: 0;
+    accent-color: #71836a;
+    cursor: pointer;
+}
+
+:where(#view-color) #editor-hue{
+    height: 24px;
+    background: transparent;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+:where(#view-color) #editor-hue::-webkit-slider-runnable-track{
+    height: 10px;
+    border-radius: 99px;
+    background: linear-gradient(to right,
+            #f00,
+            #ff0,
+            #0f0,
+            #0ff,
+            #00f,
+            #f0f,
+            #f00);
+}
+
+:where(#view-color) #editor-hue::-webkit-slider-thumb{
+    width: 18px;
+    height: 18px;
+    margin-top: -4px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #71836a;
+    box-shadow: 0 0 0 1px #aab4a4;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+:where(#view-color) #editor-hue::-moz-range-track{
+    height: 10px;
+    border-radius: 99px;
+    background: linear-gradient(to right,
+            #f00,
+            #ff0,
+            #0f0,
+            #0ff,
+            #00f,
+            #f0f,
+            #f00);
+}
+
+:where(#view-color) #editor-hue::-moz-range-thumb{
+    width: 14px;
+    height: 14px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #71836a;
+}
+
+:where(#view-color) .editor-fine{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 12px 0 16px;
+}
+
+/* 05. 颜色预览和 HEX */
+:where(#view-color) .editor-value{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+:where(#view-color) .editor-preview{
+    flex: 0 0 34px;
+    height: 34px;
+    border: 1px solid rgb(0 0 0 / 6%);
+    border-radius: 50%;
+    opacity: 0.8;
+}
+
+:where(#view-color) .editor-value label{
+    color: #818578;
+    font-size: 12px;
+}
+
+:where(#view-color) #editor-hex{
+    width: 0;
+    flex: 1;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid #dfe2d8;
+    border-radius: 7px;
+    background: #fff;
+    color: #30382f;
+    font: 14px monospace;
+    text-transform: uppercase;
+}
+
+:where(#view-color) #editor-hex:invalid{
+    border-color: #b37b68;
+}
+
+:where(#view-color) .color-editor .dialog-actions{
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* 06. 较矮窗口 */
+@media (max-height: 620px) {
+    :where(#view-color) .color-editor .confirmation-content{
+        padding: 18px;
+    }
+
+    :where(#view-color) .color-square{
+        height: 110px;
+        margin-bottom: 12px;
+    }
+
+    :where(#view-color) .editor-fine{
+        margin-block: 8px;
+    }
+
+    :where(#view-color) .editor-value{
+        margin-bottom: 12px;
+    }
+}
+:where(#view-color) .memory-done-actions {
+    display: grid;
+    justify-items: stretch;
+    gap: 6px;
+    text-align: center;
+}
+
+:where(#view-color) .memory-done-actions p {
+    margin: 0 0 2px;
+    color: #485043;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+:where(#view-color) .memory-done-actions .primary-button {
+    margin: 0;
+    white-space: nowrap;
+}
+
+:where(#view-color) .memory-done-actions .secondary-button {
+    justify-self: center;
+}
+
+@media (max-width: 600px) {
+    :where(#view-color) .memory-done-actions {
+        width: 100%;
+    }
+}

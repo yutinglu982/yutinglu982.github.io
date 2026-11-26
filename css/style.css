@@ -1,0 +1,1485 @@
+/* 01. Base */
+:root {
+  --ink: #141414;
+  --muted: #858585;
+  --orange: #ff974b;
+  --pale-yellow: #fffdf0;
+  --card-gap: 24px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: var(--ink);
+  background: #fff;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+.container {
+  width: min(calc(100% - 64px), 1200px);
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: 80px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 02. Header */
+.site-header {
+  height: 80px;
+  background: #fff;
+}
+
+.header-inner {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-left: 40px;
+  padding-right: 35px;
+}
+
+.brand {
+  color: var(--orange);
+  font-size: 26px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -.9px;
+  white-space: nowrap;
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.main-nav a:hover {
+  color: var(--orange);
+}
+
+.main-nav .nav-final {
+  background: #111;
+  color: #fff;
+  padding: 13px 23px;
+  border-radius: 4px;
+}
+
+.main-nav .nav-final:hover {
+  background: #333;
+  color: #fff;
+}
+
+/* 03. Hero: image ratio is preserved at all desktop widths */
+.hero {
+  position: relative;
+  padding-top: 0;
+}
+
+.hero-art {
+  width: 100%;
+  aspect-ratio: 2.4 / 1;
+  background-image: url("../images/landscape.svg");
+  background-size: 100% auto;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+}
+
+.hero-caption {
+  position: relative;
+  width: min(calc(100% - 64px), 1200px);
+  margin: -1.5% auto 0;
+  padding-left: 16%;
+  color: #999;
+  font-size: 15px;
+  transform: rotate(7deg);
+  transform-origin: left center;
+  top: -85px;
+}
+
+/* 04. Section headings */
+.section-heading {
+  margin-bottom: 24px;
+}
+
+.section-heading h1,
+.section-heading h2 {
+  font-size: clamp(24px, 2.5vw, 34px);
+  font-weight: 800;
+  letter-spacing: -.8px;
+  margin-bottom: 10px;
+}
+
+.section-heading p {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 0;
+}
+
+/* 05. Color circles: positions and sizes are proportional to the artwork */
+.color-panel {
+  background: var(--pale-yellow);
+  border-radius: 7px;
+  padding: 20px 24px 26px;
+}
+
+.bubble-field {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2.02 / 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.bubble {
+  position: absolute;
+  display: block;
+  width: var(--s);
+  aspect-ratio: 1;
+  left: var(--x);
+  top: var(--y);
+  border-radius: 50%;
+  background: var(--c);
+  opacity: 0.8;
+}
+
+label.bubble {
+  cursor: pointer;
+  transition: transform .2s ease;
+}
+
+label.bubble:hover {
+  transform: scale(1.09);
+  z-index: 4;
+}
+
+label.bubble input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+label.bubble span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+label.bubble input:checked+span {
+  outline: 3px solid #bcbcbc;
+  outline-offset: 5px;
+}
+
+label.bubble input:focus-visible+span {
+  outline: 2px solid #999;
+  outline-offset: 5px;
+}
+
+/* Percentage positions match the reference bubble constellation. */
+.b01 {
+  --x: 8%;
+  --y: 8%;
+  --s: 6%;
+  --c: #d3f5df;
+}
+
+.b02 {
+  --x: 15%;
+  --y: 18%;
+  --s: 8.5%;
+  --c: #92e5df;
+}
+
+.b03 {
+  --x: 9%;
+  --y: 29%;
+  --s: 10%;
+  --c: #63b0e9;
+}
+
+.b04 {
+  --x: 18%;
+  --y: 35%;
+  --s: 8.5%;
+  --c: #8799f3;
+}
+
+.b05 {
+  --x: 26%;
+  --y: 35%;
+  --s: 3%;
+  --c: #ffb654;
+}
+
+.b06 {
+  --x: 26.5%;
+  --y: 43%;
+  --s: 9%;
+  --c: #e5d7fb;
+}
+
+.b07 {
+  --x: 10%;
+  --y: 63%;
+  --s: 7%;
+  --c: #ffeaf6;
+}
+
+.b08 {
+  --x: 15%;
+  --y: 70%;
+  --s: 8%;
+  --c: #a1f84b;
+}
+
+.b09 {
+  --x: 22%;
+  --y: 56%;
+  --s: 11%;
+  --c: #b6f7da;
+}
+
+.b10 {
+  --x: 37%;
+  --y: 63%;
+  --s: 7.5%;
+  --c: #bfd5f4;
+}
+
+.b11 {
+  --x: 40%;
+  --y: 40%;
+  --s: 9%;
+  --c: #8ff0e9;
+}
+
+.b12 {
+  --x: 44%;
+  --y: 46%;
+  --s: 11%;
+  --c: #91d9b6;
+}
+
+.b13 {
+  --x: 50%;
+  --y: 66%;
+  --s: 5.5%;
+  --c: #f8c8e7;
+}
+
+.b14 {
+  --x: 56%;
+  --y: 21%;
+  --s: 11%;
+  --c: #d5d27b;
+}
+
+.b15 {
+  --x: 44.5%;
+  --y: 17%;
+  --s: 7.5%;
+  --c: #9dd7e5;
+}
+
+.b16 {
+  --x: 62%;
+  --y: 60%;
+  --s: 9%;
+  --c: #87e89a;
+}
+
+.b17 {
+  --x: 61%;
+  --y: 40%;
+  --s: 9%;
+  --c: #e8e5b3;
+}
+
+.b18 {
+  --x: 65%;
+  --y: 48%;
+  --s: 10%;
+  --c: #f3d2c2;
+}
+
+.b19 {
+  --x: 74%;
+  --y: 55%;
+  --s: 5%;
+  --c: #f7a0d9;
+}
+
+.b20 {
+  --x: 79%;
+  --y: 39%;
+  --s: 8%;
+  --c: #b5e9ef;
+}
+
+.b21 {
+  --x: 87%;
+  --y: 35%;
+  --s: 5.5%;
+  --c: #e2c5ec;
+}
+
+.b22 {
+  --x: 82%;
+  --y: 12%;
+  --s: 3.6%;
+  --c: #e7cbb9;
+}
+
+.b23 {
+  --x: 90%;
+  --y: 16%;
+  --s: 4%;
+  --c: #efffa9;
+}
+
+.b24 {
+  --x: 68%;
+  --y: 8%;
+  --s: 11%;
+  --c: #a8d69c;
+}
+
+.b25 {
+  --x: 44%;
+  --y: 9%;
+  --s: 2.5%;
+  --c: #9eebbc;
+}
+
+.b26 {
+  --x: 74%;
+  --y: 73%;
+  --s: 4%;
+  --c: #84eccf;
+}
+
+.b27 {
+  --x: 2.5%;
+  --y: 72%;
+  --s: 2.5%;
+  --c: #e9fa8b;
+}
+
+.b28 {
+  --x: 68%;
+  --y: 82%;
+  --s: 6%;
+  --c: #8d9fef;
+}
+
+.b29 {
+  --x: 78%;
+  --y: 60%;
+  --s: 12%;
+  --c: #83c9e8;
+}
+
+.b30 {
+  --x: 38%;
+  --y: 30%;
+  --s: 5%;
+  --c: #d9e485;
+}
+
+.b31 {
+  --x: 59%;
+  --y: 69%;
+  --s: 3%;
+  --c: #d7f9c7;
+}
+
+.b32 {
+  --x: 65%;
+  --y: 79%;
+  --s: 3%;
+  --c: #eed77b;
+}
+
+/* 06. Route and map */
+.route-layout {
+  display: grid;
+  grid-template-columns: 34% minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.route-copy {
+  padding: 18px 0 0 12px;
+}
+
+.route-step {
+  margin-bottom: 34px;
+}
+
+.route-step h3 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.route-step p {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #999;
+  margin-bottom: 0;
+}
+
+.button {
+  display: inline-block;
+  padding: 14px 20px;
+  border-radius: 5px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.button-dark {
+  color: #fff;
+  background: #111;
+}
+
+.button-dark:hover {
+  background: #333;
+}
+
+.map-illustration {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.45 / 1;
+  background: url("../images/map.svg") center / contain no-repeat;
+}
+
+.map-text {
+  position: absolute;
+  top: 51%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 1px 6px #555;
+}
+
+.map-text strong {
+  display: block;
+  font-size: clamp(18px, 2vw, 30px);
+}
+
+.map-text p {
+  font-size: 14px;
+  margin: 10px 0 0;
+}
+
+/* 07. Comparison */
+.comparison-panel {
+  background: var(--pale-yellow);
+  border-radius: 7px;
+  padding: 20px 24px;
+}
+
+.comparison-bubbles {
+  aspect-ratio: 2.02 / 1;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--card-gap);
+  margin-top: 80px;
+}
+
+.info-card {
+  min-height: 190px;
+  border: 1px solid #e1e1e1;
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.info-card p {
+  color: #8b8b8b;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.info-card h3 {
+  color: var(--orange);
+  font-size: 15px;
+  letter-spacing: 1.5px;
+  margin: 0;
+}
+
+/* 08. Final and footer */
+.final-section {
+  background: #ffebbb;
+  padding: 55px 0;
+  text-align: center;
+  margin-top: 80px;
+}
+
+.final-inner h2 {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+.final-inner p {
+  font-size: 12px;
+  margin-bottom: 0;
+}
+
+.site-footer {
+  padding: 28px 0;
+}
+
+.footer-inner {
+  width: 100%;
+  padding-inline: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.footer-inner strong {
+  font-size: 17px;
+}
+
+.footer-inner p {
+  font-size: 13px;
+  margin: 3px 0;
+}
+
+.footer-right {
+  text-align: right;
+}
+
+/* 09. Narrow desktop windows: no separate phone layout */
+@media (max-width: 800px) {
+  .container {
+    width: calc(100% - 40px);
+  }
+
+  .header-inner {
+    padding-inline: 20px;
+  }
+
+  .main-nav {
+    gap: 18px;
+  }
+
+  .brand {
+    font-size: 22px;
+  }
+
+  .route-layout {
+    grid-template-columns: 36% minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .route-copy {
+    padding-left: 0;
+  }
+
+  .route-step h3 {
+    font-size: 14px;
+  }
+
+  .route-step p {
+    font-size: 12px;
+  }
+
+  .info-card {
+    padding: 16px;
+  }
+
+  .info-card p {
+    font-size: 12px;
+  }
+
+  .info-card h3 {
+    font-size: 11px;
+  }
+
+  .hero-caption {
+    font-size: 12px;
+  }
+}
+
+/* 可自由选择颜色的圆点 */
+/* 10. 可自由选色的圆点 */
+label.bubble.custom-color {
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+label.bubble.custom-color:hover {
+  transform: scale(1.08);
+}
+
+/* 显示原生色块，选择后自动显示新颜色 */
+label.bubble.custom-color input[type="color"] {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  opacity: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+/* Chrome、Edge、Safari */
+label.bubble.custom-color input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+label.bubble.custom-color input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
+
+/* Firefox */
+label.bubble.custom-color input::-moz-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
+
+/* 隐藏原来的装饰层，避免遮挡选色控件 */
+label.bubble.custom-color span {
+  display: none;
+}
+
+label.bubble.custom-color:focus-within {
+  outline: 2px solid #555;
+  outline-offset: 4px;
+}
+
+.picker-bubbles .custom-color {
+  z-index: 1;
+}
+
+/* 气泡漂浮：上下为主，左右轻移，轻微呼吸 */
+@keyframes bubble-float {
+
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+
+  25% {
+    translate: var(--float-x) calc(var(--float-y) * -0.6);
+    scale: 1.015;
+  }
+
+  50% {
+    translate: calc(var(--float-x) * 0.3) calc(var(--float-y) * -1);
+    scale: 1.035;
+  }
+
+  75% {
+    translate: calc(var(--float-x) * -0.7) calc(var(--float-y) * -0.35);
+    scale: 1.01;
+  }
+}
+
+.bubble {
+  --float-x: 6px;
+  --float-y: 22px;
+  --float-speed: 8s;
+  --float-delay: -2s;
+
+  animation:
+    bubble-float var(--float-speed) ease-in-out var(--float-delay) infinite;
+}
+
+/* 分组设置不同的幅度、速度、起始时间 */
+.bubble:nth-of-type(5n + 1) {
+  --float-x: 8px;
+  --float-y: 28px;
+  --float-speed: 9s;
+  --float-delay: -3s;
+}
+
+.bubble:nth-of-type(5n + 2) {
+  --float-x: -5px;
+  --float-y: 18px;
+  --float-speed: 7s;
+  --float-delay: -5s;
+}
+
+.bubble:nth-of-type(5n + 3) {
+  --float-x: 10px;
+  --float-y: 32px;
+  --float-speed: 11s;
+  --float-delay: -7s;
+}
+
+.bubble:nth-of-type(5n + 4) {
+  --float-x: -7px;
+  --float-y: 24px;
+  --float-speed: 8.5s;
+  --float-delay: -1s;
+}
+
+.bubble:nth-of-type(5n) {
+  --float-x: 4px;
+  --float-y: 20px;
+  --float-speed: 10s;
+  --float-delay: -6s;
+}
+
+/* 悬停、操作或选中时暂停，方便点击 */
+.bubble:hover,
+.bubble:focus-within,
+.bubble.is-selected,
+.bubble:has(input:checked) {
+  animation-play-state: paused;
+}
+
+/* 小屏幕按比例减小移动幅度 */
+@media (max-width: 600px) {
+  @keyframes bubble-float {
+
+    0%,
+    100% {
+      translate: 0 0;
+      scale: 1;
+    }
+
+    25% {
+      translate:
+        calc(var(--float-x) * 0.5) calc(var(--float-y) * -0.3);
+      scale: 1.015;
+    }
+
+    50% {
+      translate:
+        calc(var(--float-x) * 0.15) calc(var(--float-y) * -0.5);
+      scale: 1.035;
+    }
+
+    75% {
+      translate:
+        calc(var(--float-x) * -0.35) calc(var(--float-y) * -0.175);
+      scale: 1.01;
+    }
+  }
+}
+
+/* 尊重系统的减少动态效果设置 */
+@media (prefers-reduced-motion: reduce) {
+  .bubble {
+    animation: none;
+  }
+}
+
+/* 加大漂浮幅度，放慢速度，保持柔和 */
+.bubble {
+  --float-x: 12px;
+  --float-y: 40px;
+  --float-speed: 10s;
+}
+
+.bubble:nth-of-type(5n + 1) {
+  --float-x: 16px;
+  --float-y: 48px;
+  --float-speed: 12s;
+}
+
+.bubble:nth-of-type(5n + 2) {
+  --float-x: -12px;
+  --float-y: 36px;
+  --float-speed: 10s;
+}
+
+.bubble:nth-of-type(5n + 3) {
+  --float-x: 20px;
+  --float-y: 56px;
+  --float-speed: 14s;
+}
+
+.bubble:nth-of-type(5n + 4) {
+  --float-x: -16px;
+  --float-y: 44px;
+  --float-speed: 11s;
+}
+
+.bubble:nth-of-type(5n) {
+  --float-x: 10px;
+  --float-y: 38px;
+  --float-speed: 13s;
+}
+
+/* 新增：下方的小气泡 */
+.b33 {
+  --x: 6%;
+  --y: 86%;
+  --s: 3%;
+  --c: #9eebbc;
+}
+
+.b34 {
+  --x: 14%;
+  --y: 93%;
+  --s: 1.5%;
+  --c: #eed3bf;
+}
+
+.b35 {
+  --x: 30%;
+  --y: 89%;
+  --s: 3%;
+  --c: #e5d7fb;
+}
+
+.b36 {
+  --x: 35%;
+  --y: 80%;
+  --s: 4%;
+  --c: #e9fa8b;
+}
+
+.b37 {
+  --x: 43%;
+  --y: 92%;
+  --s: 3%;
+  --c: #9dd7e5;
+}
+
+.b38 {
+  --x: 56%;
+  --y: 82%;
+  --s: 6%;
+  --c: #e8e6a8;
+}
+
+/* 右下角的小气泡 */
+.b39 {
+  --x: 56%;
+  --y: 96%;
+  --s: 2%;
+  --c: #e5d7fb;
+}
+
+.b40 {
+  --x: 88%;
+  --y: 81%;
+  --s: 4%;
+  --c: #9eebbc;
+}
+
+.b41 {
+  --x: 88%;
+  --y: 95%;
+  --s: 1%;
+  --c: #eed3bf;
+}
+
+.b42 {
+  --x: 95%;
+  --y: 74%;
+  --s: 2%;
+  --c: #e9fa8b;
+}
+
+/* 首页首屏：风景铺满宽度，打开时缓慢淡入 */
+.hero {
+  position: relative;
+  display: block;
+
+  height: calc(100vh - 80px);
+  height: calc(100svh - 80px);
+  min-height: 0;
+
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* 风景占据整个首屏区域 */
+.hero-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+
+  animation: hero-reveal 1.8s ease-out both;
+}
+
+.hero-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+
+  background-image: url("../images/landscape.svg");
+
+  /* 恢复原来铺满宽度的效果，保持图片比例 */
+  background-size: 100% auto;
+  background-position: center 54%;
+  background-repeat: no-repeat;
+}
+
+/* 项目说明 */
+.hero-caption {
+  position: absolute;
+  top: auto;
+  bottom: 13%;
+  left: 0;
+
+  width: 100%;
+  margin: 0;
+  padding: 0 24px;
+
+  color: #999;
+  font-size: 13px;
+  line-height: 1.8;
+  text-align: center;
+  transform: none;
+}
+
+/* 首屏底部的向下探索入口 */
+.hero-scroll {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  z-index: 2;
+
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  width: max-content;
+  margin: 0;
+  padding: 10px 20px;
+  transform: translateX(-50%);
+
+  color: #92978b;
+  font-size: 11px;
+  line-height: 1.5;
+  text-decoration: none;
+
+  animation: hero-reveal 1s ease-out 0.8s both;
+  transition: color 0.2s ease;
+}
+
+.hero-scroll-arrow {
+  display: block;
+  font-size: 18px;
+  transition: transform 0.2s ease;
+}
+
+.hero-scroll:hover {
+  color: #485043;
+}
+
+.hero-scroll:hover .hero-scroll-arrow {
+  transform: translateY(3px);
+}
+
+.hero-scroll:focus-visible {
+  outline: 2px solid #929d88;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* 只淡入，不缩小或移动风景 */
+@keyframes hero-reveal {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* 向下滚动后的选色区域 */
+#places {
+  scroll-margin-top: 24px;
+}
+
+@media (max-width: 600px) {
+  .hero-caption {
+    font-size: 12px;
+  }
+}
+
+/* 尊重系统的减少动态效果设置 */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-scene,
+  .hero-scroll {
+    animation: none;
+  }
+
+  .hero-scroll,
+  .hero-scroll-arrow {
+    transition: none;
+  }
+}
+
+/* 风景上移，下方单独留给文字和箭头 */
+.hero-scene {
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 18px;
+  padding-bottom: 110px;
+}
+
+.hero-art {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+
+  background-size: 100% auto;
+  background-position: center bottom;
+}
+
+/* 说明文字放在风景下方，不再覆盖图片 */
+.hero-caption {
+  position: static;
+  width: 100%;
+  margin: 0;
+  padding: 0 24px;
+  text-align: center;
+  transform: none;
+}
+
+/* 向下探索放在文字下面 */
+.hero-scroll {
+  bottom: 16px;
+}
+
+@media (max-width: 600px) {
+  .hero-scene {
+    gap: 14px;
+    padding-bottom: 100px;
+  }
+}
+
+/* 说明文字恢复斜放 */
+.hero-caption {
+  width: fit-content;
+  max-width: 72%;
+  margin: 0 0 0 18%;
+  padding: 0;
+  text-align: left;
+
+  transform: rotate(7deg);
+  transform-origin: left center;
+}
+
+/* 向下探索保持原来的正向排列 */
+.hero-scroll {
+  transform: translateX(-50%);
+}
+
+.hero-scroll span {
+  font-style: normal;
+}
+
+/* 选色区进入视线时缓慢出现 */
+.home-reveal-ready .memory-section>.container {
+  opacity: 0;
+  transform: translateY(20px);
+
+  transition:
+    opacity 1.2s ease,
+    transform 1.2s ease;
+}
+
+.home-reveal-ready .memory-section.is-visible>.container {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 尊重系统的减少动态效果设置 */
+@media (prefers-reduced-motion: reduce) {
+  .home-reveal-ready .memory-section>.container {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* 首页说明文字上移，保留斜放 */
+.hero-caption {
+  position: relative;
+  top: -24px;
+  transform: rotate(7deg);
+  transform-origin: left center;
+}
+
+/* 第二屏整体上移：减少顶部留白 */
+.memory-section {
+  padding-top: 32px;
+}
+
+/* 收紧标题和画布之间的间距 */
+.memory-section .section-heading {
+  margin-bottom: 20px;
+}
+
+@media (max-width: 600px) {
+  .hero-caption {
+    top: -16px;
+  }
+
+  .memory-section {
+    padding-top: 24px;
+  }
+}
+
+/* 01. 第二屏标题与间距 */
+.memory-section {
+  padding-top: 32px;
+}
+
+.memory-section .section-heading {
+  margin-bottom: 24px;
+}
+
+.memory-section .section-heading h1 {
+  margin-bottom: 12px;
+  color: #30382f;
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.8px;
+}
+
+.memory-section .section-heading p {
+  margin-bottom: 0;
+  color: #788477;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.8;
+}
+
+/* 02. 气泡画布 */
+.memory-section .color-panel {
+  padding: 20px 24px 26px;
+  border-radius: 12px;
+  background: var(--pale-yellow);
+}
+
+/* 鼠标进入预览画布时暂停，方便观察 */
+.memory-section .color-panel:hover .bubble,
+.memory-section .color-panel:focus-within .bubble {
+  animation-play-state: paused;
+}
+
+/* 03. 画布外的操作区域 */
+.memory-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  text-align: center;
+}
+
+.memory-start-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+
+  min-width: 220px;
+  min-height: 46px;
+  padding: 12px 24px;
+
+  border: 1px solid #bac6b5;
+  border-radius: 9px;
+  background: #deeadc;
+  color: #30382f;
+
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.memory-start-button:hover {
+  border-color: #a5b69d;
+  background: #cedfc9;
+  box-shadow: 0 4px 10px rgb(70 90 60 / 8%);
+  transform: translateY(-2px);
+}
+
+.memory-start-button:active {
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+.memory-start-button:focus-visible {
+  outline: 2px solid #71836a;
+  outline-offset: 4px;
+}
+
+.memory-action>p {
+  margin: 0;
+  color: #879081;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* 04. 小屏幕 */
+@media (max-width: 600px) {
+  .memory-section {
+    padding-top: 24px;
+  }
+
+  .memory-section .section-heading p {
+    font-size: 12px;
+  }
+
+  .memory-action {
+    margin-top: 20px;
+  }
+
+  .memory-action>p {
+    padding-inline: 8px;
+    font-size: 11px;
+  }
+}
+
+/* 05. 减少动态效果 */
+@media (prefers-reduced-motion: reduce) {
+  .memory-start-button {
+    transition: none;
+  }
+
+  .memory-start-button:hover,
+  .memory-start-button:active {
+    transform: none;
+  }
+}
+
+/* 首页只预览，进入选色页后再正式选择 */
+.memory-section label.bubble,
+.memory-section label.bubble input {
+  cursor: default;
+}
+
+/* 首屏说明文字：进一步上移，保留斜放 */
+.hero-caption {
+  position: relative;
+  top: -100px;
+  transform: rotate(7deg);
+  transform-origin: left center;
+}
+
+/* 第二屏整体更靠上 */
+.memory-section {
+  padding-top: 12px;
+}
+
+/* 收紧标题与说明之间的距离 */
+.memory-section .section-heading h1 {
+  margin-bottom: 8px;
+}
+
+/* 收紧说明与气泡画布之间的距离 */
+.memory-section .section-heading {
+  margin-bottom: 14px;
+}
+
+/* 按钮更靠近画布 */
+.memory-action {
+  margin-top: 16px;
+}
+
+@media (max-width: 600px) {
+  .hero-caption {
+    top: -32px;
+  }
+
+  .memory-section {
+    padding-top: 12px;
+  }
+}/* 01. 首页已选气泡：保留位置，停止漂浮 */
+.memory-section .bubble.memory-chosen {
+  outline: 2px solid #aeb8a8;
+  outline-offset: 5px;
+  animation-play-state: paused;
+}
+
+/* 首页预览不显示原来 radio 的选中边框 */
+.memory-section .bubble input:checked + span {
+  outline: none;
+}
+
+/* 02. 完成后的操作卡片 */
+.memory-complete-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+
+  width: min(100%, 680px);
+  padding: 20px 24px;
+
+  border: 1px solid #dfe2d8;
+  border-radius: 14px;
+  background: #fffef9;
+  box-shadow: 0 5px 18px rgb(48 56 47 / 3%);
+}
+
+/* 03. 已保存颜色 */
+.memory-saved {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.memory-saved-label {
+  color: #818578;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.memory-saved-colors {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.memory-saved-swatch {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgb(0 0 0 / 5%);
+  border-radius: 50%;
+  opacity: 0.8;
+}
+
+/* 04. 地图入口与修改链接 */
+.memory-next-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.memory-complete-card .memory-start-button {
+  min-width: 0;
+}
+
+.memory-edit-link {
+  padding: 3px 8px;
+  color: #818578;
+  font-size: 12px;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-decoration-color: #ccd2c5;
+  text-underline-offset: 4px;
+  transition: color 0.2s ease;
+}
+
+.memory-edit-link:hover {
+  color: #354333;
+}
+
+.memory-edit-link:focus-visible {
+  outline: 2px solid #71836a;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* 地图区域滚动定位 */
+#map {
+  scroll-margin-top: 24px;
+}
+
+/* 05. 小屏幕 */
+@media (max-width: 600px) {
+  .memory-complete-card {
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .memory-next-actions {
+    width: 100%;
+  }
+
+  .memory-complete-card .memory-start-button {
+    width: 100%;
+  }
+}
