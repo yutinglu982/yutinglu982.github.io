@@ -39,20 +39,6 @@
     cursor: default;
 }
 
-#view-map .place.is-visited polygon {
-    fill-opacity: .25;
-}
-
-#view-map .place.is-complete polygon {
-    fill-opacity: .5;
-    stroke: #91a387;
-}
-
-#view-map .place:hover polygon,
-#view-map .place:focus polygon {
-    fill-opacity: .65;
-}
-
 #view-color .picker-heading h1:focus,
 #view-scene h1:focus {
     outline: none;

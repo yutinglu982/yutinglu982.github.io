@@ -14,6 +14,7 @@ const SCENES = {
         points: "18,303 23,287 39,276 57,276 71,287 78,304",
         mark: [48, 290],
         camera: [0, 145, 435, 290],
+        preview: [10, 268, 76, 120],
 
       },
       {
@@ -21,6 +22,7 @@ const SCENES = {
         name: "화분",
         points: "610,343 635,343 632,365 614,365",
         mark: [623, 355],
+        preview: [597, 307, 56, 62],
 
       },
       { id: "laptop", name: "노트북",
@@ -88,11 +90,12 @@ const SCENES = {
 
       },
       { id: "bench", name: "벤치",
-        d: "M802 362 L900 350 L900 596 Q877 579 866 552 L756 443 Q756 421 783 421 L800 419 Z", mark: [849, 455] },
+        d: "M802 362 L900 350 L900 596 Q877 579 866 552 L756 443 Q756 421 783 421 L800 419 Z", mark: [849, 455], isolatePreview: true },
       { id: "platform-door", name: "승강장 안전문",
         d: "M65 281 L172 302 L170 477 L65 522 Z M72 289 L164 308 L163 464 L72 505 Z", mark: [120, 385] },
       { id: "tactile-strip", name: "점자 블록",
-        d: "M0 579 Q210 495 373 443 L474 414 L455 427 Q271 490 128 600 L67 600 Q192 523 300 478 Q163 537 26 600 L0 600 Z", mark: [195, 527] }
+        d: "M0 579 Q210 495 373 443 L474 414 L455 427 Q271 490 128 600 L67 600 Q192 523 300 478 Q163 537 26 600 L0 600 Z", mark: [195, 527],
+        preview: [62, 485, 217, 115], isolatePreview: true }
     ]
   },
 
@@ -116,21 +119,53 @@ const SCENES = {
 
       },
       { id: "pole", name: "기둥 손잡이",
-        d: "M330 74 L340 74 L341 538 Q345 547 337 549 L328 548 Q325 546 329 540 Z", mark: [334, 292] },
+        d: "M330 74 L340 74 L341 538 Q345 547 337 549 L328 548 Q325 546 329 540 Z", mark: [334, 292],
+        preview: [319, 467, 32, 90], isolatePreview: true },
       { id: "seat", name: "좌석",
-        d: "M158 346 Q200 339 234 340 Q251 339 258 354 L264 367 Q239 355 237 389 L228 423 L232 446 Q197 453 159 474 Z", mark: [190, 400] },
+        d: "M158 346 Q200 339 234 340 Q251 339 258 354 L264 367 Q239 355 237 389 L228 423 L232 446 Q197 453 159 474 Z", mark: [190, 400], isolatePreview: true },
       { id: "window", name: "창문",
-        d: "M161 83 Q176 87 216 104 Q241 112 243 141 L242 312 Q241 330 228 333 L161 339 Z", mark: [202, 212] },
+        d: "M161 83 Q176 87 216 104 Q241 112 243 141 L242 312 Q241 330 228 333 L161 339 Z", mark: [202, 212], isolatePreview: true },
       { id: "door", name: "차량 문",
         d: "M353 158 Q359 146 372 154 L397 166 L396 429 L347 447 L347 170 Z M365 181 Q372 169 386 181 L390 314 Q388 324 368 323 L364 311 Z", mark: [375, 369] },
       { id: "extra-ring", name: "고리 손잡이",
-        d: "M388 46 L395 49 L396 80 L413 105 Q416 111 406 112 L382 111 Q373 110 376 102 L387 82 Z M391 89 L383 103 L405 104 L397 91 Z", mark: [393, 98] },
+        d: "M388 46 L395 49 L396 80 L413 105 Q416 111 406 112 L382 111 Q373 110 376 102 L387 82 Z M391 89 L383 103 L405 104 L397 91 Z", mark: [393, 98], isolatePreview: true },
       { id: "notice", name: "차내 안내판",
         d: "M586 188 Q610 187 643 191 L643 205 L585 203 Z", mark: [614, 197] }
     ]
   },
-  bus: { name: "버스", file: null, objects: [] },
-  school: { name: "학교", file: null, objects: [] }
+  bus: {
+    name: "버스",
+    file: "bus.svg",
+    objects: [
+      { id: "seat", name: "좌석", mark: [548, 448], isolatePreview: true,
+        d: "M493 477 Q495 407 509 370 Q519 349 543 346 Q565 342 594 345 L594 356 Q557 353 533 360 Q521 365 517 375 L594 373 L594 483 Q588 486 584 497 L509 492 Q493 490 493 477 Z" },
+      { id: "handle", name: "손잡이", mark: [304, 115], isolatePreview: true,
+        d: "M300 21 L309 21 L309 48 Q314 52 313 60 L327 106 Q332 125 310 126 L297 126 Q278 125 281 111 L295 61 Q296 53 300 49 Z M304 70 Q300 74 291 108 Q288 116 296 116 L312 116 Q321 115 317 107 L308 74 Q306 69 304 70 Z" },
+      { id: "pole", name: "안전봉", mark: [420, 360],
+        preview: [406, 424, 29, 108], isolatePreview: true,
+        d: "M415 78 Q419 72 426 78 L426 517 Q421 526 415 517 Z" },
+      { id: "card-reader", name: "교통카드 단말기", mark: [606, 308], isolatePreview: true,
+        d: "M597 276 L622 276 Q632 276 630 287 L627 324 Q626 335 616 335 L592 335 Q583 335 584 326 L588 287 Q589 276 597 276 Z" },
+      { id: "stop-button", name: "하차 버튼", mark: [779, 250], isolatePreview: true,
+        d: "M776 194 L784 194 Q799 194 799 210 L799 254 Q798 270 784 270 L775 270 Q759 270 759 254 L759 211 Q759 195 776 194 Z" }
+    ]
+  },
+  school: {
+    name: "학교",
+    file: "school.svg",
+    objects: [
+      { id: "water-bottle", name: "물병", mark: [238, 424], isolatePreview: true,
+        d: "M219 353 Q238 343 259 353 L259 368 Q263 375 264 383 L264 462 Q263 476 239 476 Q214 476 213 465 L213 384 Q214 375 219 369 Z" },
+      { id: "backpack", name: "가방", mark: [565, 546], isolatePreview: true,
+        d: "M483 477 Q476 439 501 428 Q538 415 559 450 Q586 431 613 447 Q646 440 655 467 L692 600 L465 600 Q456 559 457 539 Q457 504 483 486 Z M499 474 L549 455 Q537 438 520 439 Q497 439 499 474 Z" },
+      { id: "notebook", name: "노트", mark: [176, 523], isolatePreview: true,
+        d: "M66 528 Q66 518 74 515 L190 469 Q196 466 201 470 L310 489 L306 500 L196 559 L65 537 Z" },
+      { id: "pencil-case", name: "필통", mark: [363, 454], isolatePreview: true,
+        d: "M291 462 Q295 441 313 434 Q349 424 395 432 Q416 435 422 455 Q429 474 415 479 L306 478 Q288 477 291 462 Z" },
+      { id: "curtain", name: "커튼", mark: [384, 208], isolatePreview: true,
+        d: "M353 86 Q381 98 416 116 L415 313 Q418 324 400 323 Q394 325 385 322 Q376 325 368 322 Q358 326 351 321 Q354 206 353 86 Z" }
+    ]
+  }
 };
 
 window.ColorDay.sceneCatalog = Object.fromEntries(Object.entries(SCENES).map(([id, config]) =>
@@ -244,6 +279,53 @@ function make(tag, attributes) {
 
 /* 03. 创建场景和物件热点 */
 const targets = new Map();
+function createObjectHint(object, shape, artwork) {
+  const bounds = shape.getBBox();
+  const padding = Math.max(4, Math.max(bounds.width, bounds.height) * 0.05);
+  const crop = object.preview || [
+    bounds.x - padding, bounds.y - padding,
+    bounds.width + padding * 2, bounds.height + padding * 2
+  ];
+  const [x, y, width, height] = crop;
+  const preview = make("svg", {
+    class: "object-preview",
+    viewBox: crop.join(" "),
+    "aria-hidden": "true"
+  });
+  const clipId = "object-preview-" + sceneId + "-" + object.id;
+  const clip = make("clipPath", { id: clipId });
+  clip.append(make("rect", { x, y, width, height }));
+  const image = artwork.cloneNode();
+  image.setAttribute("clip-path", `url(#${clipId})`);
+  preview.append(clip, image);
+
+  if (object.isolatePreview) {
+    const maskId = clipId + "-mask";
+    const mask = make("mask", { id: maskId, maskUnits: "userSpaceOnUse", x, y, width, height });
+    const silhouette = make("path", {
+      d: object.d,
+      fill: "white",
+      "fill-rule": "evenodd",
+      stroke: "white",
+      "stroke-width": 8,
+      "stroke-linejoin": "round"
+    });
+    mask.append(silhouette);
+    image.setAttribute("mask", `url(#${maskId})`);
+    preview.prepend(mask);
+  }
+
+  const label = document.createElement("span");
+  label.textContent = object.name;
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.object = object.id;
+  button.setAttribute("aria-haspopup", "dialog");
+  button.append(preview, label);
+  return button;
+}
+
 function buildScene(id) {
   sceneId = Object.hasOwn(SCENES, id) ? id : 'home';
   scene = SCENES[sceneId];
@@ -265,21 +347,20 @@ svg.setAttribute(
   scene.name + "의 색을 수집할 수 있는 공간"
 );
 
-svg.append(
-  make("image", {
-    href: "images/" + scene.file,
-    width: 900,
-    height: 600,
-    "aria-hidden": "true"
-  })
-);
-
-
+const artwork = make("image", {
+  href: "images/" + scene.file,
+  width: 900,
+  height: 600,
+  overflow: "hidden",
+  "aria-hidden": "true"
+});
+svg.append(artwork);
 
 scene.objects.forEach((object) => {
   const link = make("a", {
     href: "#object-dialog",
     class: "scene-object",
+    "data-object": object.id,
     "aria-label": object.name + " 색 선택",
     "aria-haspopup": "dialog"
   });
@@ -301,9 +382,7 @@ scene.objects.forEach((object) => {
   link.append(shape, check);
   svg.append(link);
 
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = object.name;
+  const button = createObjectHint(object, shape, artwork);
 
   $("object-list").append(button);
   targets.set(object.id, link);
@@ -313,6 +392,14 @@ scene.objects.forEach((object) => {
     selectObject(object, link);
   });
 
+  button.addEventListener("pointerenter", event => {
+    if (event.pointerType !== "touch") link.classList.add("is-hint-hovered");
+  });
+  button.addEventListener("pointerleave", () => link.classList.remove("is-hint-hovered"));
+  button.addEventListener("focus", () => {
+    if (button.matches(":focus-visible")) link.classList.add("is-hint-focused");
+  });
+  button.addEventListener("blur", () => link.classList.remove("is-hint-focused"));
   button.addEventListener("click", () => {
     selectObject(object, button);
   });

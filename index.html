@@ -268,6 +268,7 @@
 
         <!-- 01. 页面标题 -->
         <header class="picker-heading">
+          <a class="picker-home-link" href="#top">← 홈으로</a>
           <a class="picker-brand" href="#top">
             Color of the Day
           </a>
@@ -440,10 +441,15 @@
               521,299 410,300 409,276 399,274
             "></polygon>
             </a>
-            <g class="map-walker" aria-hidden="true" hidden>
-              <circle r="6" fill="#f8f5e9" stroke="#596856" stroke-width="1.5"></circle>
-              <circle r="2" fill="#596856"></circle>
-            </g>
+            <a class="place" href="#scene/school" data-place="school" aria-label="학교 선택"
+              style="--place-color: #cce7bd;">
+              <polygon points="616,125 624,125 629,106 642,106 646,124 652,125 654,110 729,110 733,128 747,129 751,147 748,175 737,182 713,181 706,185 674,185 663,181 648,180 631,179 618,172"></polygon>
+            </a>
+            <a class="place" href="#scene/bus" data-place="bus" aria-label="버스 정류장 선택"
+              style="--place-color: #bfe4ef;">
+              <polygon points="264,573 308,563 320,568 320,599 315,600 314,593 270,604 269,608 264,605"></polygon>
+            </a>
+            <g class="map-walker" aria-hidden="true" hidden></g>
           </svg>
 
           <p class="map-tooltip" id="map-tooltip" aria-hidden="true" hidden></p>
@@ -459,10 +465,6 @@
           <a href="#reality">오늘의 색 확인하기 →</a>
 
         </footer>
-        <nav class="map-planned" aria-label="새 장소">
-          <a href="#scene/bus" data-planned-scene="bus">버스 <span>준비 중</span></a>
-          <a href="#scene/school" data-planned-scene="school">학교 <span>준비 중</span></a>
-        </nav>
       </div>
 
 
@@ -488,6 +490,8 @@
           <a href="#scene/cafe">카페</a>
           <a href="#scene/platform">지하철역</a>
           <a href="#scene/train">지하철 안</a>
+          <a href="#scene/bus">버스</a>
+          <a href="#scene/school">학교</a>
         </nav>
 
         <div class="scene-layout">

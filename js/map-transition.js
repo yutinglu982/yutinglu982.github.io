@@ -82,7 +82,7 @@
 
             copy.setAttribute("aria-hidden", "true");
             copy.removeAttribute("aria-labelledby");
-            copy.querySelectorAll("title, .map-building-art").forEach(node => node.remove());
+            copy.querySelectorAll("title").forEach(node => node.remove());
 
             return { box, copy };
         } finally {
@@ -397,7 +397,6 @@
         shape.style.setProperty(name, style.getPropertyValue(name));
       }
     });
-    art.querySelectorAll(".map-building-art").forEach(node => node.remove());
     const sheet = document.createElement("div");
     sheet.className = "space-transition-sheet";
     sheet.inert = true;

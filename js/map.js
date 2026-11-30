@@ -13,18 +13,31 @@
     station: {
       name: '지하철역', scenes: ['platform', 'train'], dot: [468, 277],
       road: 'M355 351 Q385 354 415 350 L464 347'
+    },
+    school: {
+      name: '학교', scenes: ['school'], dot: [689, 161],
+      road: 'M355 351 Q494 346 621 349 L680 348 Q708 345 701 325 L689 295 Q684 285 681 275'
+    },
+    bus: {
+      name: '버스 정류장', scenes: ['bus'], dot: [296, 580],
+      road: 'M355 351 C266 350 223 381 195 422 Q190 429 181 433 C252 456 314 480 350 529 Q387 562 354 579 L326 587'
     }
   };
   const root = document.getElementById('view-map');
   const canvas = root.querySelector('.map-canvas');
   const svg = canvas.querySelector('svg');
-  const artwork = svg.querySelector('.map-artwork');
   const marker = svg.querySelector('.map-walker');
   const tooltip = document.getElementById('map-tooltip');
   const status = document.getElementById('place-status');
   const links = [...svg.querySelectorAll('.place')];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const footprints = Array.from({ length: 4 }, () => {
+    const print = document.createElementNS(SVG_NS, 'path');
+    print.setAttribute('d', 'M-4 0 C-4-2 -1-2 0-1 L0 1 C-1 2-4 2-4 0 Z M1-1.4 C4-2.8 5 .5 3 1.5 L1 1 Z');
+    marker.append(print);
+    return print;
+  });
   let walk = null;
 
   function showTip(link) {
@@ -32,10 +45,11 @@
     const building = link.querySelector('polygon').getBoundingClientRect();
 
     tooltip.textContent = places[link.dataset.place].name + ' · 들어가기 →';
-    tooltip.style.left = Math.max(70, Math.min(bounds.width - 70,
-      building.left - bounds.left + building.width / 2)) + 'px';
     tooltip.style.top = Math.max(40, building.top - bounds.top - 10) + 'px';
     tooltip.hidden = false;
+    const halfWidth = tooltip.offsetWidth / 2;
+    tooltip.style.left = Math.max(halfWidth, Math.min(bounds.width - halfWidth,
+      building.left - bounds.left + building.width / 2)) + 'px';
   }
 
   function stopWalk() {
@@ -67,8 +81,19 @@
 
     function step(now) {
       const progress = Math.min(1, Math.max(0, (now - start) / duration));
-      const point = road.getPointAtLength(progress * length);
-      marker.setAttribute('transform', `translate(${point.x} ${point.y})`);
+      const stride = 11;
+      const currentStep = Math.floor(progress * length / stride);
+      footprints.forEach((print, index) => {
+        const distance = (currentStep - index) * stride;
+        print.toggleAttribute('hidden', distance < 0);
+        if (distance < 0) return;
+        const point = road.getPointAtLength(distance);
+        const ahead = road.getPointAtLength(distance + 1);
+        const angle = Math.atan2(ahead.y - point.y, ahead.x - point.x) * 180 / Math.PI;
+        const offset = (currentStep - index) % 2 === 0 ? 2.5 : -2.5;
+        print.setAttribute('transform', `translate(${point.x} ${point.y}) rotate(${angle}) translate(0 ${offset})`);
+        print.setAttribute('opacity', 1 - index * .2);
+      });
       if (progress === 1) arrive();
       else walk.frame = requestAnimationFrame(step);
     }
@@ -76,30 +101,16 @@
   }
 
   links.forEach(link => {
-    const { dot } = places[link.dataset.place];
-    const polygon = link.querySelector('polygon');
-    const vertices = [...polygon.points];
-    const lifted = artwork.cloneNode();
-    lifted.setAttribute('class', 'map-building-art');
-    lifted.style.clipPath = 'polygon(' + vertices.map(({ x, y }) =>
-      `${x / 863 * 100}% ${y / 651 * 100}%`).join(', ') + ')';
-    lifted.style.transformOrigin = `${dot[0]}px ${dot[1]}px`;
-    link.prepend(lifted);
-
-    const swatch = document.createElementNS(SVG_NS, 'circle');
-    swatch.setAttribute('class', 'map-progress-dot');
-    swatch.setAttribute('cx', dot[0]);
-    swatch.setAttribute('cy', dot[1]);
-    swatch.setAttribute('r', 5.5);
-    swatch.setAttribute('stroke', '#fffdf5');
-    swatch.setAttribute('stroke-width', 1.5);
-    swatch.setAttribute('aria-hidden', 'true');
-    swatch.setAttribute('pointer-events', 'none');
-    swatch.setAttribute('hidden', '');
-    link.append(swatch);
+    const progress = document.createElementNS(SVG_NS, 'g');
+    progress.setAttribute('class', 'map-progress');
+    progress.setAttribute('aria-hidden', 'true');
+    progress.setAttribute('pointer-events', 'none');
+    link.append(progress);
 
     link.addEventListener('pointerenter', () => { if (!walk) showTip(link); });
-    link.addEventListener('pointerleave', () => { tooltip.hidden = true; });
+    link.addEventListener('pointerleave', () => {
+      if (!link.matches(':focus-visible')) tooltip.hidden = true;
+    });
     link.addEventListener('focus', () => { if (!walk) showTip(link); });
     link.addEventListener('blur', () => { tooltip.hidden = true; });
     link.addEventListener('click', event => {
@@ -131,24 +142,26 @@
     links.forEach(link => {
       const place = places[link.dataset.place];
       const saved = place.scenes.map(id => colors.get(id)).filter(Boolean);
-      const dot = link.querySelector('.map-progress-dot');
-      dot.toggleAttribute('hidden', saved.length === 0);
-      if (saved.length) dot.setAttribute('fill', saved[0].color);
+      const progress = link.querySelector('.map-progress');
+      progress.replaceChildren(...saved.map((record, index) => {
+        const swatch = document.createElementNS(SVG_NS, 'circle');
+        swatch.setAttribute('cx', place.dot[0] + (index - (saved.length - 1) / 2) * 15);
+        swatch.setAttribute('cy', place.dot[1]);
+        swatch.setAttribute('r', 6);
+        swatch.setAttribute('fill', record.color);
+        swatch.setAttribute('stroke', '#fffdf5');
+        swatch.setAttribute('stroke-width', 1.5);
+        return swatch;
+      }));
       link.setAttribute('aria-label', place.name + ' 선택, ' + saved.length + ' / ' + place.scenes.length + ' 색 수집');
     });
 
-    root.querySelectorAll('[data-planned-scene]').forEach(link => {
-      const id = link.dataset.plannedScene;
-      link.querySelector('span').hidden = catalog[id].ready;
-      if (id === plannedId) link.setAttribute('aria-current', 'page');
-      else link.removeAttribute('aria-current');
-    });
     const total = Object.values(catalog).filter(scene => scene.ready).length;
     status.textContent = plannedId
       ? catalog[plannedId].name + ' · 장면 그림을 준비하고 있어요.'
-      : colors.size
-        ? '오늘 모은 색 ' + colors.size + ' / ' + total + ' · 다른 장소도 살펴보세요.'
-        : '오늘 지나온 장소를 선택해 보세요.';
+      : '오늘 모은 색 ' + colors.size + ' / ' + total + (colors.size === total
+        ? ' · 모든 공간의 색을 모았어요.'
+        : ' · 장소를 선택해 보세요.');
   }
 
   window.addEventListener('app:route', event => {

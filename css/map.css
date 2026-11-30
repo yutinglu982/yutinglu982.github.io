@@ -86,37 +86,34 @@
   cursor: pointer;
 }
 
-:where(#view-map) .place polygon{
+:where(#view-map) .place polygon {
   fill: var(--place-color);
-  fill-opacity: 0;
-  stroke: transparent;
-  stroke-width: 1.5;
-
-  /* 保留原图黑色线条 */
-  mix-blend-mode: multiply;
-
-  transition:
-    fill-opacity 0.25s ease,
-    stroke 0.25s ease;
+  fill-opacity: .16;
+  stroke: #657d5b;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: fill-opacity .22s ease, stroke-width .22s ease, stroke .22s ease;
 }
 
-:where(#view-map) .place:hover polygon,
-:where(#view-map) .place:focus polygon{
-  fill-opacity: 0.65;
-}
-
-:where(#view-map) .place:focus{
+:where(#view-map) .place:focus-visible {
   outline: none;
 }
 
-:where(#view-map) .place:focus polygon{
-  stroke: #6b7f61;
-  stroke-dasharray: 4 3;
+:where(#view-map) .place:is(:hover, :focus-visible, [aria-busy]) polygon {
+  fill-opacity: .38;
+  stroke: #304e34;
+  stroke-width: 3.5;
 }
 
-:where(#view-map) .place.is-active polygon{
-  fill-opacity: 0.65;
-  stroke: #8d9e84;
+@media (prefers-reduced-motion: no-preference) {
+  :where(#view-map) .place:not(:hover, :focus-visible, [aria-busy]) polygon {
+    animation: map-outline-breathe 4.5s ease-in-out infinite;
+  }
+}
+
+@keyframes map-outline-breathe {
+  50% { stroke-opacity: .7; }
 }
 
 /* 05. 地点提示 */
@@ -198,33 +195,6 @@
   :where(#view-map) .place polygon{
     transition: none;
   }
-}/* 默认保留淡色，鼠标悬停时加深 */
-#view-map .place polygon {
-  fill-opacity: 0.16;
-  stroke: none;
-  transition: fill-opacity 0.25s ease;
-}
-
-#view-map .place.is-visited polygon,
-#view-map .place.is-complete polygon {
-  fill-opacity: 0.3;
-  stroke: none;
-}
-
-#view-map .place:hover polygon,
-#view-map .place:focus polygon {
-  fill-opacity: 0.6;
-  stroke: none;
-}
-
-#view-map .place:active polygon {
-  fill-opacity: 0.8;
-}
-
-/* 键盘操作时保留焦点提示 */
-#view-map .place:focus-visible polygon {
-  stroke: #485043;
-  stroke-dasharray: 3 3;
 }
 
 /* 建筑旁的小标签 */
@@ -294,68 +264,9 @@
 .space-transition-leaf:last-child svg { right: 0; }
 
 
-:where(#view-map) .map-building-art {
-  opacity: 0;
-  pointer-events: none;
-  transform-box: view-box;
-  transition: opacity .22s ease, transform .24s ease;
-}
-
-#view-map .place polygon {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: fill-opacity .22s ease, transform .24s ease;
-}
-
-#view-map .place:is(:hover, :focus-visible) .map-building-art,
-#view-map .place:is(:hover, :focus-visible) polygon {
-  transform: scale(1.045);
-}
-
-#view-map .place:is(:hover, :focus-visible) .map-building-art {
-  opacity: 1;
-}
-
-#view-map .place:is(:hover, :focus-visible) polygon {
-  fill-opacity: .29;
-}
-
 .map-walker {
+  fill: #465d40;
+  stroke: #fffdf5;
+  stroke-width: .9;
   pointer-events: none;
-}
-
-:where(#view-map) .map-planned {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: flex-end;
-  margin-top: 12px;
-  font-size: 13px;
-}
-
-:where(#view-map) .map-planned a {
-  padding: 7px 11px;
-  border: 1px solid #dfe2d8;
-  border-radius: 8px;
-  background: #fffef9;
-}
-
-:where(#view-map) .map-planned span {
-  margin-left: 4px;
-  color: #687366;
-  font-size: 11px;
-}
-
-:where(#view-map) .map-planned [aria-current="page"] {
-  border-color: #91a387;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #view-map .place polygon,
-  :where(#view-map) .map-building-art {
-    transition: none;
-  }
-  #view-map .place:is(:hover, :focus-visible) :is(polygon, .map-building-art) {
-    transform: none;
-  }
 }

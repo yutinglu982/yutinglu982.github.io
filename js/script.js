@@ -415,16 +415,8 @@ $("reselect-memory").addEventListener("click", () => {
   selected.values().next().value?.focus({ preventScroll: true });
 });
 
-update();
-/* Re-entering the color view restores only confirmed memory colors. */
-const initialBubbleColors = new Map(bubbles.map(bubble => [bubble, bubble.dataset.color]));
+// Restore saved colors once. Route changes keep the current picker state in memory.
 function restoreMemory() {
-  completed = false;
-  selected.clear();
-  bubbles.forEach(bubble => {
-    bubble.dataset.color = initialBubbleColors.get(bubble);
-    bubble.style.setProperty('--paint', bubble.dataset.color);
-  });
   try {
     const record = JSON.parse(localStorage.getItem('colorOfTheDay.memorySelection') || 'null');
     if(Array.isArray(record?.colors)) for(const item of record.colors) {
@@ -440,6 +432,6 @@ function restoreMemory() {
   completed = selected.size === 2;
   update();
 }
-window.addEventListener('app:route', event => { if(event.detail.view === 'color') restoreMemory(); });
+restoreMemory();
 
 })();

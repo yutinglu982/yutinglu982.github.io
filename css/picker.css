@@ -18,8 +18,22 @@
 }
 
 :where(#view-color) .picker-heading{
+    position: relative;
     margin-bottom: 32px;
     text-align: center;
+}
+
+:where(#view-color) .picker-home-link{
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    color: #61695e;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+:where(#view-color) .picker-home-link:hover{
+    text-decoration: underline;
 }
 
 :where(#view-color) .picker-brand{
