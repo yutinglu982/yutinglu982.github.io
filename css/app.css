@@ -87,6 +87,10 @@
   pointer-events: none;
 }
 
+.intro-map-transition {
+  touch-action: none;
+}
+
 /* 原圆形不删除，过渡时暂时隐藏 */
 .map-transition-running #view-color .color-field .bubble {
   visibility: hidden;

@@ -1,4 +1,4 @@
-/* Confirmed memory colors → interactive map. */
+/* Map entry from the introduction and memory colors. */
 (function () {
     "use strict";
 
@@ -23,6 +23,11 @@
 
         task.button.removeAttribute("aria-busy");
         task.button.removeAttribute("aria-disabled");
+        if (task.destination) {
+            const { root, inert } = task.destination;
+            root.inert = inert;
+            if (!root.hidden) root.querySelector(".map-heading .brand").focus({ preventScroll: true });
+        }
     }
 
     function animate(task, node, frames, options) {
@@ -35,7 +40,7 @@
         return animation.finished.catch(() => { });
     }
 
-    function snapshotMap() {
+    function measureMap(read) {
         const root = document.getElementById("view-map");
         const svg = root.querySelector(".map-canvas svg");
 
@@ -47,6 +52,16 @@
         root.hidden = false;
 
         try {
+            return read(svg);
+        } finally {
+            root.hidden = hidden;
+            if (styleAttribute === null) root.removeAttribute("style");
+            else root.setAttribute("style", styleAttribute);
+        }
+    }
+
+    function snapshotMap() {
+        return measureMap(svg => {
             const box = svg.getBoundingClientRect();
             const copy = svg.cloneNode(true);
 
@@ -85,18 +100,14 @@
             copy.querySelectorAll("title").forEach(node => node.remove());
 
             return { box, copy };
-        } finally {
-            root.hidden = hidden;
-            if (styleAttribute === null) root.removeAttribute("style");
-            else root.setAttribute("style", styleAttribute);
-        }
+        });
     }
 
-    async function start(button, commit) {
+    function begin(button, commit, source) {
         const task = {
             button,
             commit,
-            source: document.getElementById("view-color"),
+            source,
             controller: new AbortController(),
             animations: [],
             overflow: document.body.style.overflow,
@@ -109,34 +120,42 @@
         button.setAttribute("aria-busy", "true");
         button.setAttribute("aria-disabled", "true");
         task.source.inert = true;
+        return task;
+    }
 
+    function lockScroll() {
+        const gutter = innerWidth - document.documentElement.clientWidth;
+        const padding = parseFloat(getComputedStyle(document.body).paddingRight) || 0;
+        document.body.style.overflow = "hidden";
+        document.body.style.paddingRight = padding + gutter + "px";
+    }
+
+    async function prepareImage(image, signal) {
+        let timer;
+        let abort;
+        try {
+            return await Promise.race([
+                image.decode().then(() => true, () => false),
+                new Promise(resolve => { timer = setTimeout(() => resolve(false), 2500); }),
+                new Promise(resolve => {
+                    abort = () => resolve(false);
+                    signal.addEventListener("abort", abort, { once: true });
+                })
+            ]);
+        } finally {
+            clearTimeout(timer);
+            signal.removeEventListener("abort", abort);
+        }
+    }
+
+    async function start(button, commit) {
+        const task = begin(button, commit, document.getElementById("view-color"));
         try {
             /* 先准备现有地图图片，避免转场中才开始加载 */
             const image = new Image();
 
-            image.src = document
-                .querySelector("#map-page image")
-                .getAttribute("href");
-
-            let timer;
-
-            const loaded = await Promise.race([
-                image.decode().then(() => true, () => false),
-
-                new Promise(resolve => {
-                    timer = setTimeout(() => resolve(false), 2500);
-                }),
-
-                new Promise(resolve => {
-                    task.controller.signal.addEventListener(
-                        "abort",
-                        () => resolve(false),
-                        { once: true }
-                    );
-                })
-            ]);
-
-            clearTimeout(timer);
+            image.src = document.querySelector("#map-page .map-artwork").dataset.src;
+            const loaded = await prepareImage(image, task.controller.signal);
 
             if (active !== task) return;
 
@@ -146,15 +165,9 @@
                 return;
             }
 
-            const gutter =
-                innerWidth - document.documentElement.clientWidth;
+            lockScroll();
 
-            const padding =
-                parseFloat(getComputedStyle(document.body).paddingRight) || 0;
-
-            document.body.style.overflow = "hidden";
-            document.body.style.paddingRight = padding + gutter + "px";
-
+            window.ColorDay.renderMap();
             const snapshot = snapshotMap();
             const field = task.source.querySelector(".color-field");
             const bounds = field.getBoundingClientRect();
@@ -329,6 +342,98 @@
         }
     }
 
+    async function startIntro(button, preview, commit) {
+        const task = begin(button, commit, document.getElementById("view-home"));
+        const easing = "cubic-bezier(.35,0,.2,1)";
+        try {
+            const image = preview.querySelector("img");
+            if (!image.complete || !image.naturalWidth) {
+                image.loading = "eager";
+                const loaded = await prepareImage(image, task.controller.signal);
+                if (active !== task) return;
+                if (!loaded) {
+                    cleanup();
+                    commit();
+                    return;
+                }
+            }
+            lockScroll();
+            // Saved swatches and progress can change the space available for the map.
+            window.ColorDay.renderMap();
+            const target = measureMap(svg => svg.getBoundingClientRect());
+            const bounds = preview.getBoundingClientRect();
+            const origin = preview.querySelector(".map-preview-art").getBoundingClientRect();
+            if (!target.width || !origin.width) {
+                cleanup();
+                commit();
+                return;
+            }
+
+            const overlay = document.createElement("div");
+            overlay.className = "memory-map-transition intro-map-transition";
+            overlay.setAttribute("aria-hidden", "true");
+            const copy = preview.cloneNode(true);
+            Object.assign(copy.style, {
+                position: "absolute",
+                left: bounds.left + "px",
+                top: bounds.top + "px",
+                width: bounds.width + "px",
+                height: bounds.height + "px"
+            });
+            overlay.append(copy);
+            task.overlay = overlay;
+            document.body.append(overlay);
+
+            const fade = [{ opacity: 1 }, { opacity: 0 }];
+            animate(task, preview, [{ visibility: "hidden" }], { duration: 0 });
+            animate(task, task.source, fade, { duration: 420, easing });
+            animate(task, copy.querySelector(".map-text"), fade, { duration: 260, easing });
+            animate(task, copy.querySelector(".map-preview-shade"), fade, { duration: 380, easing });
+            await animate(task, copy.querySelector(".map-preview-art"), [
+                { transform: "translate(0, 0) scale(1)" },
+                {
+                    transform: `translate(${target.left - origin.left}px, ${target.top - origin.top}px) ` +
+                        `scale(${target.width / origin.width})`
+                }
+            ], { duration: 1050, easing });
+            if (active !== task) return;
+
+            const root = document.getElementById("view-map");
+            task.destination = { root, inert: root.inert };
+            root.inert = true;
+            task.handoff = true;
+            commit();
+            if (active !== task) return;
+            document.body.style.paddingRight = task.padding;
+
+            const reveal = [{ opacity: 0 }, { opacity: 1 }];
+            const work = [...root.querySelectorAll(".map-heading, .map-footer")].map(node =>
+                animate(task, node, reveal, { duration: 300, easing }));
+            root.querySelectorAll(".place").forEach(node => {
+                work.push(animate(task, node, reveal, { delay: 95, duration: 250, easing }));
+            });
+            // Swap the artwork at matching bounds in the same frame.
+            overlay.remove();
+            await Promise.all(work);
+            if (active === task) cleanup();
+        } catch (error) {
+            if (active === task) {
+                cleanup();
+                if (!task.handoff) commit();
+            }
+        }
+    }
+
+    window.ColorDay.introMapTransition = (current, next, button, commit) => {
+        if (current.view !== "home" || next.view !== "map" ||
+            !button?.matches("#map .route-copy a") || button.closest("[hidden]")) return false;
+        if (active) return true;
+        if (reduced.matches || !Element.prototype.animate) return false;
+        const preview = document.querySelector("#map .map-illustration");
+        startIntro(button, preview, commit);
+        return true;
+    };
+
     window.ColorDay.memoryMapTransition = (current, next, button, commit) => {
         if (current.view !== "color" || next.view !== "map" ||
             button?.id !== "memory-explore" || button.closest("[hidden]")) return false;
@@ -359,6 +464,7 @@
 
     window.addEventListener("resize", settle);
     window.addEventListener("pagehide", cleanup);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) settle(); });
     reduced.addEventListener("change", () => { if (reduced.matches) settle(); });
 })();
 
@@ -385,7 +491,7 @@
     return animation.finished;
   }
 
-  function makeSheet(source, layer, seam) {
+  function makeSheet(source, layer, seam, startsFlat = false) {
     const bounds = source.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return null;
     const art = source.cloneNode(true);
@@ -415,14 +521,18 @@
       const copy = art.cloneNode(true);
       copy.style.width = bounds.width + "px";
       leaf.append(copy);
-      sheet.append(leaf);
       return leaf;
     });
+    const flat = startsFlat ? art : null;
+    sheet.append(...(flat ? [flat] : leaves));
     layer.append(sheet);
-    return { sheet, leaves, bounds };
+    return { sheet, leaves, bounds, flat };
   }
 
   function fold(task, page, opening, duration) {
+    if (page.flat?.isConnected) {
+      page.sheet.replaceChildren(...page.leaves);
+    }
     return Promise.all(page.leaves.map((leaf, index) => {
       const flat = { transform: "rotateY(0deg)", filter: "brightness(1)" };
       const bent = { transform: `rotateY(${index === 0 ? 76 : -76}deg)`, filter: "brightness(.91)" };
@@ -491,7 +601,8 @@
       const dx = centerX - rect.left - rect.width * startScale / 2;
       const dy = centerY - rect.top - rect.height * startScale / 2;
       await Promise.all([
-        animate(task, outgoing.sheet, [{ opacity: 1 }, { opacity: 0 }], 320),
+        animate(task, outgoing.sheet, [{ opacity: 1 }, { opacity: 0 }], 320)
+          .then(() => outgoing.sheet.remove()),
         ...(targetBounds ? [fold(task, outgoing, false, 320)] : []),
         animate(task, incoming.sheet, [
           { transform: `translate(${dx}px,${dy}px) scale(${startScale})`, opacity: .1 },
@@ -524,10 +635,15 @@
     const building = trigger?.closest(".place");
     const targetBounds = building?.querySelector("polygon").getBoundingClientRect();
     const seam = targetBounds?.width ? targetBounds.left + targetBounds.width / 2 : undefined;
-    const outgoing = makeSheet(source, layer, seam);
+    const outgoing = makeSheet(source, layer, seam, Boolean(targetBounds));
     if (!outgoing) return false;
     const task = { layer, paper, commit, trigger,
       animations: [], hidden: new Map(), wasInert: app.inert };
+    if (next.view === "scene") {
+      // Fetch the requested illustration while the outgoing page is folding.
+      task.image = new Image();
+      task.image.src = window.ColorDay.sceneCatalog[next.sceneId].artwork;
+    }
     active = task;
     openDialog?.close();
     document.body.append(layer);
@@ -556,5 +672,6 @@
   }
   window.addEventListener("resize", settle);
   window.addEventListener("pagehide", () => { if (active) finish(active, false); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) settle(); });
   reduced.addEventListener("change", () => { if (reduced.matches) settle(); });
 })();

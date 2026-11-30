@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/scene.css">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/results.css">
+  <link rel="stylesheet" href="css/fonts.css">
 </head>
 
 <body id="top">
@@ -161,6 +162,10 @@
                 <a class="button button-dark" href="#explore-map">지도 탐색하기</a>
               </div>
               <div class="map-illustration" role="img" aria-label="건물과 나무가 있는 손그림 지도">
+                <div class="map-preview-art">
+                  <img src="images/town-map.svg" width="863" height="651" alt="" loading="lazy" decoding="async">
+                  <span class="map-preview-shade" aria-hidden="true"></span>
+                </div>
                 <div class="map-text"><strong>오늘은 어떤 길을 지나왔나요?</strong>
                   <p>방문한 장소를 선택해 보세요.</p>
                 </div>
@@ -273,9 +278,9 @@
             Color of the Day
           </a>
 
-          <h1>오늘은 어떤 색이었나요?</h1>
+          <h1 id="picker-title">오늘은 어떤 색이었나요?</h1>
 
-          <p>
+          <p id="picker-subtitle">
             오늘을 떠올리며, 마음에 남은 색을 두 가지 골라 보세요.
           </p>
         </header>
@@ -410,49 +415,50 @@
           </div>
         </header>
 
-        <div class="map-canvas">
-          <svg viewBox="0 0 863 651" aria-label="오늘 지나온 장소를 선택해 보세요" role="group">
+        <div class="map-stage">
+          <div class="map-canvas">
+            <svg viewBox="0 0 863 651" aria-label="오늘 지나온 장소를 선택해 보세요" role="group">
 
 
-            <!-- 原始黑白地图 -->
-            <image class="map-artwork" href="images/town-map.svg" width="863" height="651" aria-hidden="true"></image>
+              <!-- 原始黑白地图 -->
+              <image class="map-artwork" data-src="images/town-map.svg" width="863" height="651" aria-hidden="true"></image>
+              <g class="map-walker" aria-hidden="true" hidden></g>
 
-            <!-- 房屋 -->
-            <a class="place" href="#scene/home" data-place="home" aria-label="집 선택" style="--place-color: #f6cbe6;">
-              <polygon points="
-              52,141 83,111 123,103 155,126
-              155,175 120,197 52,177
-            "></polygon>
-            </a>
+              <!-- 房屋 -->
+              <a class="place" href="#scene/home" data-place="home" aria-label="집 선택" style="--place-color: #f6cbe6;">
+                <polygon points="
+                52,141 83,111 123,103 155,126
+                155,175 120,197 52,177
+              "></polygon>
+              </a>
 
-            <!-- 咖啡馆 -->
-            <a class="place" href="#scene/cafe" data-place="cafe" aria-label="카페 선택" style="--place-color: #ffe5a2;">
-              <polygon points="
-              248,205 325,207 325,273
-              312,284 233,282 232,246
-            "></polygon>
-            </a>
+              <!-- 咖啡馆 -->
+              <a class="place" href="#scene/cafe" data-place="cafe" aria-label="카페 선택" style="--place-color: #ffe5a2;">
+                <polygon points="
+                248,205 325,207 325,273
+                312,284 233,282 232,246
+              "></polygon>
+              </a>
 
-            <!-- 地铁站 -->
-            <a class="place" href="#scene/platform" data-place="station" aria-label="지하철역 선택"
-              style="--place-color: #d9c9f2;">
-              <polygon points="
-              397,259 516,254 532,272 521,275
-              521,299 410,300 409,276 399,274
-            "></polygon>
-            </a>
-            <a class="place" href="#scene/school" data-place="school" aria-label="학교 선택"
-              style="--place-color: #cce7bd;">
-              <polygon points="616,125 624,125 629,106 642,106 646,124 652,125 654,110 729,110 733,128 747,129 751,147 748,175 737,182 713,181 706,185 674,185 663,181 648,180 631,179 618,172"></polygon>
-            </a>
-            <a class="place" href="#scene/bus" data-place="bus" aria-label="버스 정류장 선택"
-              style="--place-color: #bfe4ef;">
-              <polygon points="264,573 308,563 320,568 320,599 315,600 314,593 270,604 269,608 264,605"></polygon>
-            </a>
-            <g class="map-walker" aria-hidden="true" hidden></g>
-          </svg>
+              <!-- 地铁站 -->
+              <a class="place" href="#scene/platform" data-place="station" aria-label="지하철역 선택"
+                style="--place-color: #d9c9f2;">
+                <polygon points="
+                397,259 516,254 532,272 521,275
+                521,299 410,300 409,276 399,274
+              "></polygon>
+              </a>
+              <a class="place" href="#scene/school" data-place="school" aria-label="학교 선택"
+                style="--place-color: #cce7bd;">
+                <polygon points="616,125 624,125 629,106 642,106 646,124 652,125 654,110 729,110 733,128 747,129 751,147 748,175 737,182 713,181 706,185 674,185 663,181 648,180 631,179 618,172"></polygon>
+              </a>
+              <a class="place" href="#scene/bus" data-place="bus" aria-label="버스 정류장 선택">
+                <polygon points="264,573 308,563 320,568 320,599 315,600 314,593 270,604 269,608 264,605"></polygon>
+              </a>
+            </svg>
 
-          <p class="map-tooltip" id="map-tooltip" aria-hidden="true" hidden></p>
+            <p class="map-tooltip" id="map-tooltip" aria-hidden="true" hidden></p>
+          </div>
         </div>
 
         <!-- 03. 地图操作提示 -->
@@ -460,7 +466,8 @@
           <a href="#map">← 홈으로</a>
 
           <p id="place-status" role="status">
-            오늘 지나온 장소를 선택해 보세요.
+            <span id="place-count"></span>
+            <span id="place-hint">오늘 지나온 장소를 선택해 보세요.</span>
           </p>
           <a href="#reality">오늘의 색 확인하기 →</a>
 
@@ -556,7 +563,7 @@
 
     </section>
     <section id="view-results" class="app-view results-view" aria-labelledby="results-title" hidden>
-      <h1 id="results-title">Color of the Day</h1>
+      <h1 class="results-brand" id="results-title">Color of the Day</h1>
       <div class="results-palette">
         <section id="results-memory-row" class="results-row" aria-labelledby="results-memory-label" hidden>
           <h2 id="results-memory-label">기억</h2>
@@ -579,7 +586,7 @@
       </div>
     </section>
     <section id="view-report" class="app-view results-view report-view" aria-labelledby="report-title" hidden>
-      <h1 id="report-title">Color of the Day</h1>
+      <h1 class="results-brand" id="report-title">Color of the Day</h1>
       <div class="results-palette">
         <div id="report-colors" class="results-colors" aria-label="오늘의 색 리포트"></div>
       </div>
@@ -595,6 +602,7 @@
   <script src="js/app.js"></script>
   <script src="js/home.js"></script>
   <script src="js/script.js"></script>
+  <script src="js/bubble-motion.js"></script>
   <script src="js/map.js"></script>
   <script src="js/scene.js"></script>
   <script src="js/map-transition.js"></script>

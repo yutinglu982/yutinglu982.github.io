@@ -29,15 +29,18 @@
   let timers = [];
   let animations = [];
   let pageFade = null;
+  let detailListeners;
+  let detailFrame = 0;
 
   function readMemory() {
     try {
       const { colors } = JSON.parse(localStorage.getItem(memoryKey)) || {};
-      return Array.isArray(colors)
+      const saved = Array.isArray(colors)
         ? colors.filter(item => validColor(item?.color)).slice(0, 2) : [];
-    } catch (error) {
-      return [];
-    }
+      if (saved.length === 2) return saved;
+      const draft = window.ColorDay.readMemoryDraft();
+      return draft.length ? draft : saved;
+    } catch (error) { return window.ColorDay.readMemoryDraft(); }
   }
 
   function readActual() {
@@ -133,6 +136,9 @@
 
   function closeDetails() {
     if (!openCard) return;
+    detailListeners.abort();
+    cancelAnimationFrame(detailFrame);
+    detailFrame = 0;
     openCard.setAttribute("aria-expanded", "false");
     openCard.removeAttribute("aria-describedby");
     openCard = null;
@@ -163,12 +169,26 @@
     note.classList.toggle("is-above", preferAbove);
   }
 
+  function queueDetailsPosition() {
+    if (detailFrame) return;
+    detailFrame = requestAnimationFrame(() => {
+      detailFrame = 0;
+      positionDetails();
+    });
+  }
+
   function showDetails(card) {
     closeDetails();
     openCard = card;
     openCard.setAttribute("aria-expanded", "true");
     openCard.setAttribute("aria-describedby", openCard.getAttribute("aria-controls"));
     positionDetails();
+    detailListeners = new AbortController();
+    const options = { passive: true, signal: detailListeners.signal };
+    for (const viewport of [window, window.visualViewport]) {
+      viewport?.addEventListener("resize", queueDetailsPosition, options);
+      viewport?.addEventListener("scroll", queueDetailsPosition, options);
+    }
   }
 
   function clearDetails() {
@@ -186,33 +206,17 @@
   }
 
   function canAnimate() {
-    return !motion.matches && Boolean(Element.prototype.animate);
+    return !document.hidden && !motion.matches && Boolean(Element.prototype.animate);
   }
 
-  function enterComparison(animate) {
-    const tiles = [...actual.querySelectorAll(".results-tile")];
-    const starts = animate ? tiles.map(tile => tile.getBoundingClientRect()) : [];
+  function enterComparison(reveal) {
     root.classList.add("is-comparing");
     $("results-memory-row").hidden = false;
     $("results-actual-label").hidden = false;
     compare.hidden = true;
     restart.hidden = false;
     $("results-report-action").hidden = false;
-    if (!animate) return;
-
-    root.classList.add("is-revealing");
-    tiles.forEach((tile, index) => {
-      const old = starts[index];
-      const end = tile.getBoundingClientRect();
-      animations.push(tile.animate([
-        {
-          transformOrigin: "top left",
-          transform: `translate(${old.left - end.left}px, ${old.top - end.top}px) scale(${old.width / end.width})`
-        },
-        { transformOrigin: "top left", transform: "none" }
-      ], { duration: 520, easing: "cubic-bezier(.25,.7,.25,1)" }));
-    });
-    restart.focus({ preventScroll: true });
+    if (reveal) root.classList.add("is-revealing");
   }
 
   for (const view of [root, report]) {
@@ -228,11 +232,6 @@
       if (event.key === "Escape") clearDetails();
     });
   }
-  window.addEventListener("resize", positionDetails);
-  window.addEventListener("scroll", positionDetails, { passive: true });
-  window.visualViewport?.addEventListener("resize", positionDetails);
-  window.visualViewport?.addEventListener("scroll", positionDetails);
-
   function fadeTo(source, button, hash, destination, view) {
     if (pageFade) return;
     clearDetails();
@@ -244,7 +243,7 @@
     const exit = source.animate([{ opacity: 1 }, { opacity: 0 }], {
       duration: 220, easing: "ease-in", fill: "forwards"
     });
-    const transition = { exit, button, destination, view, committing: false };
+    const transition = { exit, button, destination, view, hash, committing: false };
     pageFade = transition;
     exit.finished.then(() => {
       if (pageFade !== transition) return;
@@ -307,11 +306,23 @@
       $("results-error").textContent = "색 기록을 지우지 못했어요. 저장 설정을 확인해 주세요.";
       return;
     }
+    window.ColorDay.resetMemoryPicker();
     window.ColorDay.navigate("#top", true);
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) return;
+    clearDetails();
+    if (pageFade) window.ColorDay.navigate(pageFade.hash);
+    else if (realityExit || root.classList.contains("is-closing")) {
+      window.ColorDay.navigate("#results/compare");
+    }
+    clearMotion();
   });
 
   window.addEventListener("app:route", event => {
     const { view, comparing } = event.detail;
+    clearDetails();
     if (pageFade) {
       const transition = pageFade;
       pageFade = null;
@@ -331,12 +342,10 @@
     const reveal = comparing && fromReality;
     fromReality = false;
     if (view === "report") {
-      clearDetails();
       renderRow(reportColors, readActual());
     }
     if (view !== "results") {
       if (showingResults) {
-        clearDetails();
         clearMotion();
         showingResults = false;
       }
@@ -345,23 +354,14 @@
 
     const animateComparison = comparing && showingResults &&
       root.classList.contains("is-filling") && canAnimate();
-    clearDetails();
     clearMotion();
     $("results-error").textContent = "";
     if (!showingResults || !animateComparison) refresh();
     showingResults = true;
 
     if (comparing) {
-      enterComparison(animateComparison);
-      if (reveal) {
-        root.classList.add("is-revealing");
-        for (const circle of actual.querySelectorAll(".results-circle")) {
-          animations.push(circle.animate(
-            [{ transform: "scale(1)" }, { transform: "scale(3.65)" }],
-            { duration: 420, easing: "cubic-bezier(.4,0,.2,1)" }
-          ));
-        }
-      }
+      enterComparison(animateComparison || reveal);
+      if (animateComparison) restart.focus({ preventScroll: true });
       return;
     }
 

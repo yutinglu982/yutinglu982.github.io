@@ -7,6 +7,38 @@ const memorySection = document.getElementById("places");
 const reducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)"
 );
+const home = document.getElementById("view-home");
+let scrollEndTimer;
+let scrolling = false;
+const nativeScrollEnd = "onscrollend" in document;
+
+function finishScrolling() {
+  clearTimeout(scrollEndTimer);
+  scrollEndTimer = undefined;
+  scrolling = false;
+  home.classList.remove("home-scrolling");
+}
+
+// Prioritize scroll frames, then resume each bubble from its paused position.
+document.addEventListener("scroll", () => {
+  if (home.hidden || document.hidden || reducedMotion.matches) return;
+  if (!scrolling) {
+    scrolling = true;
+    home.classList.add("home-scrolling");
+  }
+  if (scrollEndTimer !== undefined) {
+    clearTimeout(scrollEndTimer);
+    scrollEndTimer = undefined;
+  }
+  if (!nativeScrollEnd) scrollEndTimer = setTimeout(finishScrolling, 150);
+}, { passive: true });
+if (nativeScrollEnd) {
+  document.addEventListener("scrollend", () => {
+    if (!scrolling) return;
+    clearTimeout(scrollEndTimer);
+    scrollEndTimer = setTimeout(finishScrolling, 150);
+  });
+}
 
 /* 选色区进入视线后淡入一次 */
 if (memorySection && "IntersectionObserver" in window) {
@@ -31,6 +63,20 @@ if (memorySection && "IntersectionObserver" in window) {
 
 /* 点击向下探索：约 1.5 秒缓慢滚动 */
 let cancelScroll = null;
+
+function stopHomeMotion() {
+  cancelScroll?.();
+  finishScrolling();
+}
+
+window.addEventListener("app:route", () => {
+  cancelScroll?.();
+  if (home.hidden) finishScrolling();
+});
+window.addEventListener("pagehide", stopHomeMotion);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopHomeMotion();
+});
 
 if (scrollLink && memorySection) {
   scrollLink.addEventListener("click", (event) => {
@@ -129,7 +175,7 @@ if (scrollLink && memorySection) {
     ...section.querySelectorAll(".bubble")
   ];
 
-  const originalBubbleColors = new Map(previewBubbles.map(bubble => [bubble, getComputedStyle(bubble).getPropertyValue('--c').trim()]));
+  let renderedColors = "[]";
 
   function readColors() {
     try {
@@ -171,11 +217,14 @@ if (scrollLink && memorySection) {
   }
 
   function renderMemoryState() {
-    previewBubbles.forEach(bubble => {
-      bubble.classList.remove('memory-chosen');
-      bubble.style.setProperty('--c', originalBubbleColors.get(bubble));
-    });
     const colors = readColors();
+    const nextColors = JSON.stringify(colors);
+    if (nextColors === renderedColors) return;
+    renderedColors = nextColors;
+    section.querySelectorAll(".memory-chosen").forEach(bubble => {
+      bubble.classList.remove("memory-chosen");
+      bubble.style.removeProperty("--c");
+    });
 
     /* 没有记录时，保留原来的入口 */
     if (colors.length === 0) {
@@ -192,10 +241,10 @@ if (scrollLink && memorySection) {
 
     section.classList.add("has-memory");
 
-    title.textContent = "오늘의 색을 기억했어요.";
+    title.textContent = "오늘의 색 찾기, 시작!";
 
     description.textContent =
-      "이제 오늘 지나온 공간에서, 미처 보지 못한 색을 찾아볼까요?";
+      "오늘 지나온 공간에서 미처 발견하지 못한 색을 찾아보세요.";
 
     /* 在原来的气泡位置显示已选颜色 */
     colors.forEach((item) => {

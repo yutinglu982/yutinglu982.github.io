@@ -5,6 +5,13 @@
   let lastHash = null;
   let previousView = null;
   let previousScene = null;
+  let routeFrame = 0;
+
+  function updateVisibility() {
+    document.documentElement.classList.toggle('page-obscured', document.hidden);
+  }
+  document.addEventListener('visibilitychange', updateVisibility);
+  updateVisibility();
 
   function canonicalHash(hash) {
     if (hash === '#explore') return '#explore-map';
@@ -50,7 +57,8 @@
     if (state.view !== 'home' && (state.view !== 'results' || changedView)) {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
-    requestAnimationFrame(() => {
+    cancelAnimationFrame(routeFrame);
+    routeFrame = requestAnimationFrame(() => {
       if (state.view === 'home') {
         const target = document.getElementById(state.anchor);
         if (state.anchor === 'top') window.scrollTo({ top: 0, behavior: 'instant' });
@@ -81,6 +89,7 @@
     };
     const current = parse(canonicalHash(location.hash));
     const next = parse(hash);
+    if (window.ColorDay.introMapTransition?.(current, next, trigger, commit)) return;
     if (window.ColorDay.memoryMapTransition?.(current, next, trigger, commit)) return;
     if (window.ColorDay.spaceTransition?.(current, next, trigger, commit)) return;
     commit();
@@ -101,8 +110,8 @@
   });
   window.addEventListener('hashchange', route);
   window.addEventListener('popstate', route);
-  window.addEventListener('pageshow', () => {
-    if (document.readyState !== 'loading') { lastHash = null; route(); }
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) { lastHash = null; route(); }
   });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', route, { once: true });
   else route();

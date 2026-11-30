@@ -5,8 +5,14 @@
 const $ = (id) => document.getElementById(id);
 
 const field = document.querySelector("#view-color .color-field");
+const pickerTitle = $("picker-title");
+const pickerSubtitle = $("picker-subtitle");
+const initialTitle = pickerTitle.textContent;
+const initialSubtitle = pickerSubtitle.textContent.trim();
 const selected = new Set();
 const bubbles = [];
+const memoryKey = "colorOfTheDay.memorySelection";
+const draftKey = "colorOfTheDay.memoryDraft";
 
 let activeBubble = null;
 let completed = false;
@@ -135,23 +141,6 @@ for (let number = 1; number <= 42; number++) {
 
   bubble.style.setProperty("--paint", bubble.dataset.color);
 
-  const size = parseFloat(style.getPropertyValue("--s"));
-
-  bubble.style.setProperty(
-    "--float-y",
-    size >= 8 ? "24px" : "36px"
-  );
-
-  bubble.style.setProperty(
-    "--float-x",
-    `${(number % 2 ? 1 : -1) * (size >= 8 ? 8 : 12)}px`
-  );
-
-  bubble.style.setProperty(
-    "--float-speed",
-    `${(size >= 8 ? 12 : 9) + number % 3}s`
-  );
-
   const check = document.createElement("span");
 
   check.className = "selection-check";
@@ -258,12 +247,17 @@ $("editor-apply").addEventListener("click", () => {
 
   selected.add(activeBubble);
 
+  saveDraft();
   update();
   editor.close();
 });
 
 /* 08. 更新气泡、计数和底部颜色槽 */
 function update() {
+  pickerTitle.textContent = completed ? "오늘의 색 찾기, 시작!" : initialTitle;
+  pickerSubtitle.textContent = completed
+    ? "오늘 지나온 공간에서 미처 발견하지 못한 색을 찾아보세요."
+    : initialSubtitle;
   $("count").textContent = `${selected.size} / 2`;
   $("finish").disabled = selected.size !== 2 || completed;
   $("finish").hidden = completed;
@@ -311,6 +305,7 @@ function update() {
 
     remove.addEventListener("click", () => {
       selected.delete(bubble);
+      saveDraft();
       update();
       bubble.focus();
     });
@@ -369,20 +364,41 @@ $("edit-selection").addEventListener("click", () => {
   confirmDialog.close();
 });
 
-/* 最终确认：保存颜色及其对应的气泡编号 */
-$("confirm-selection").addEventListener("click", () => {
-  if (selected.size !== 2 || completed) return;
-
-  const colors = [...selected].map((bubble) => ({
+function selectedColors() {
+  return [...selected].map((bubble) => ({
     bubbleId: [...bubble.classList].find(
       (name) => /^b\d{2}$/.test(name)
     ),
     color: bubble.dataset.color
   }));
+}
+
+function saveDraft() {
+  try {
+    if (selected.size) sessionStorage.setItem(draftKey, JSON.stringify({ colors: selectedColors() }));
+    else sessionStorage.removeItem(draftKey);
+  } catch (error) { /* The current selection remains available in memory. */ }
+}
+
+function clearDraft() {
+  try { sessionStorage.removeItem(draftKey); } catch (error) { /* Optional draft storage. */ }
+}
+
+window.ColorDay.readMemoryDraft = () => selected.size === 2 ? selectedColors() : [];
+window.ColorDay.resetMemoryPicker = () => {
+  selected.clear();
+  completed = false;
+  clearDraft();
+  update();
+};
+
+/* 最终确认：保存颜色及其对应的气泡编号 */
+$("confirm-selection").addEventListener("click", () => {
+  if (selected.size !== 2 || completed) return;
 
   const record = {
     version: 1,
-    colors,
+    colors: selectedColors(),
     updatedAt: new Date().toISOString()
   };
 
@@ -392,7 +408,7 @@ $("confirm-selection").addEventListener("click", () => {
      * 用于首页标记气泡、重新修改和后续对比。
      */
     localStorage.setItem(
-      "colorOfTheDay.memorySelection",
+      memoryKey,
       JSON.stringify(record)
     );
   } catch (error) {
@@ -402,6 +418,7 @@ $("confirm-selection").addEventListener("click", () => {
     return;
   }
 
+  clearDraft();
   completed = true;
   update();
 
@@ -416,20 +433,27 @@ $("reselect-memory").addEventListener("click", () => {
 });
 
 // Restore saved colors once. Route changes keep the current picker state in memory.
-function restoreMemory() {
+function readSelection(storage, key) {
   try {
-    const record = JSON.parse(localStorage.getItem('colorOfTheDay.memorySelection') || 'null');
-    if(Array.isArray(record?.colors)) for(const item of record.colors) {
-      if(selected.size >= 2) break;
-      if(!item || !/^b\d{2}$/.test(item.bubbleId) || !/^#[0-9a-f]{6}$/i.test(item.color)) continue;
-      const bubble = bubbles.find(element => element.classList.contains(item.bubbleId));
-      if(!bubble || selected.has(bubble)) continue;
-      bubble.dataset.color = item.color;
-      bubble.style.setProperty('--paint', item.color);
-      selected.add(bubble);
-    }
-  } catch(error) { /* Keep existing saved data untouched. */ }
-  completed = selected.size === 2;
+    const { colors } = JSON.parse(window[storage].getItem(key) || "null") || {};
+    if (Array.isArray(colors)) return colors;
+  } catch (error) { /* Unavailable or invalid storage has no selection. */ }
+  return [];
+}
+
+function restoreMemory() {
+  const saved = readSelection("localStorage", memoryKey);
+  const draft = readSelection("sessionStorage", draftKey);
+  for (const item of saved.length ? saved : draft) {
+    if (selected.size >= 2) break;
+    if (!item || !/^b\d{2}$/.test(item.bubbleId) || !/^#[0-9a-f]{6}$/i.test(item.color)) continue;
+    const bubble = bubbles.find(element => element.classList.contains(item.bubbleId));
+    if (!bubble || selected.has(bubble)) continue;
+    bubble.dataset.color = item.color;
+    bubble.style.setProperty("--paint", item.color);
+    selected.add(bubble);
+  }
+  completed = saved.length > 0 && selected.size === 2;
   update();
 }
 restoreMemory();

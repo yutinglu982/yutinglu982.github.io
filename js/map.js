@@ -26,9 +26,11 @@
   const root = document.getElementById('view-map');
   const canvas = root.querySelector('.map-canvas');
   const svg = canvas.querySelector('svg');
+  const artwork = svg.querySelector('.map-artwork');
   const marker = svg.querySelector('.map-walker');
   const tooltip = document.getElementById('map-tooltip');
-  const status = document.getElementById('place-status');
+  const count = document.getElementById('place-count');
+  const hint = document.getElementById('place-hint');
   const links = [...svg.querySelectorAll('.place')];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -73,8 +75,22 @@
     road.setAttribute('d', places[link.dataset.place].road);
     const length = road.getTotalLength();
     const duration = Math.max(450, Math.min(1250, length * 3.3));
-    const start = performance.now();
-    walk = { link, frame: 0 };
+    let start = performance.now();
+    let pausedAt;
+    walk = {
+      link,
+      frame: 0,
+      pause() {
+        pausedAt = performance.now();
+        cancelAnimationFrame(walk.frame);
+      },
+      resume() {
+        if (pausedAt === undefined) return;
+        start += performance.now() - pausedAt;
+        pausedAt = undefined;
+        walk.frame = requestAnimationFrame(step);
+      }
+    };
     link.setAttribute('aria-busy', 'true');
     tooltip.hidden = true;
     marker.removeAttribute('hidden');
@@ -91,8 +107,8 @@
         const ahead = road.getPointAtLength(distance + 1);
         const angle = Math.atan2(ahead.y - point.y, ahead.x - point.x) * 180 / Math.PI;
         const offset = (currentStep - index) % 2 === 0 ? 2.5 : -2.5;
-        print.setAttribute('transform', `translate(${point.x} ${point.y}) rotate(${angle}) translate(0 ${offset})`);
-        print.setAttribute('opacity', 1 - index * .2);
+        print.setAttribute('transform', `translate(${point.x} ${point.y}) rotate(${angle}) translate(0 ${offset}) scale(1.25)`);
+        print.setAttribute('opacity', 1 - index * .12);
       });
       if (progress === 1) arrive();
       else walk.frame = requestAnimationFrame(step);
@@ -122,6 +138,7 @@
   });
 
   function render(plannedId) {
+    if (!artwork.hasAttribute('href')) artwork.setAttribute('href', artwork.dataset.src);
     let colors = new Map();
     try { colors = window.ColorDay.readSceneColors(); } catch (error) { /* Map browsing remains available. */ }
     const catalog = window.ColorDay.sceneCatalog;
@@ -157,12 +174,15 @@
     });
 
     const total = Object.values(catalog).filter(scene => scene.ready).length;
-    status.textContent = plannedId
+    count.textContent = '오늘 모은 색 ' + colors.size + ' / ' + total;
+    hint.textContent = plannedId
       ? catalog[plannedId].name + ' · 장면 그림을 준비하고 있어요.'
-      : '오늘 모은 색 ' + colors.size + ' / ' + total + (colors.size === total
-        ? ' · 모든 공간의 색을 모았어요.'
-        : ' · 장소를 선택해 보세요.');
+      : colors.size === total
+        ? '모든 공간의 색을 모았어요.'
+        : '장소를 선택해 보세요.';
   }
+
+  window.ColorDay.renderMap = render;
 
   window.addEventListener('app:route', event => {
     stopWalk();
@@ -170,6 +190,10 @@
     if (event.detail.view === 'map') render(event.detail.plannedId);
   });
   window.addEventListener('pagehide', stopWalk);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) walk?.pause();
+    else walk?.resume();
+  });
   window.addEventListener('keydown', event => {
     if (event.key === 'Escape') stopWalk();
   });

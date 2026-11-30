@@ -2,6 +2,10 @@ body:is([data-view="results"], [data-view="report"]) {
   background: #f9f8d9;
 }
 
+body[data-view="results"]:has(#view-results.is-comparing) {
+  background: #fff;
+}
+
 .results-view {
   min-height: 100svh;
   box-sizing: border-box;
@@ -88,12 +92,7 @@ body:is([data-view="results"], [data-view="report"]) {
   transform: translateY(-22px) scale(1.065);
 }
 
-.results-view.is-comparing .results-card { transform: none; }
-.results-view.is-comparing .results-card[aria-expanded="true"] {
-  transform: translateY(-13px);
-}
-
-.results-view:is(.is-filling, .is-comparing) .results-circle {
+.results-view.is-filling .results-circle {
   transform: scale(3.65);
   border-color: transparent;
 }
@@ -200,21 +199,26 @@ body:is([data-view="results"], [data-view="report"]) {
 }
 
 #view-results.is-comparing {
-  --result-tile: clamp(82px, 18vw, 120px);
-  --result-gap: clamp(12px, 3vw, 32px);
+  --result-tile: clamp(34px, min(11vw, 12.5svh), 86px);
+  --result-gap: clamp(7px, 2vw, 24px);
+  padding-block: clamp(14px, 4svh, 36px);
+  background: #fff;
   overflow-x: clip;
 }
 
 #view-results.is-comparing .results-palette {
-  width: min(100%, 900px);
-  margin-top: clamp(36px, 9svh, 72px);
-  gap: clamp(26px, 6svh, 52px);
+  width: min(100%, 800px);
+  margin-top: clamp(12px, 4svh, 36px);
+  padding: clamp(16px, 5svh, 44px) clamp(16px, 5vw, 44px);
+  border-radius: 16px;
+  background: #f9f8d9;
+  gap: clamp(12px, 4svh, 36px);
 }
 
 #view-results.is-comparing .results-row {
   display: grid;
   justify-items: center;
-  gap: 12px;
+  gap: clamp(6px, 1.5svh, 12px);
 }
 
 #view-results.is-comparing .results-colors {
@@ -222,14 +226,53 @@ body:is([data-view="results"], [data-view="report"]) {
 }
 
 #view-results.is-comparing .results-actions {
-  margin-top: clamp(36px, 7svh, 64px);
+  margin-top: clamp(12px, 4svh, 34px);
+}
+
+#view-results.is-comparing .results-card {
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transform: none;
+  transition: none;
+}
+
+#view-results.is-comparing .results-circle {
+  width: 100%;
+  border: 0;
+  transform: none;
+  transition: none;
+}
+
+@media (max-height: 400px) and (orientation: landscape) {
+  #view-results.is-comparing {
+    padding-block: 10px;
+  }
+
+  #view-results.is-comparing .results-palette {
+    margin-top: 8px;
+    padding-block: 10px;
+  }
+
+  #view-results.is-comparing .results-actions,
+  #view-results.is-comparing .results-report-action {
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  #view-results.is-comparing .results-report-action {
+    display: flex;
+    margin-block-start: 0;
+  }
 }
 
 .results-view.is-revealing #results-memory-row { animation: results-in .45s ease both; }
 
 @keyframes results-in {
-  from { opacity: 0; translate: 0 8px; }
-  to { opacity: 1; translate: 0 0; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @media (max-width: 560px) {

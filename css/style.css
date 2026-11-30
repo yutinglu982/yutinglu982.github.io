@@ -17,7 +17,6 @@ html {
 
 body {
   margin: 0;
-  font-family: Arial, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   color: var(--ink);
   background: #fff;
 }
@@ -110,6 +109,25 @@ p {
   color: #fff;
 }
 
+@media (max-width: 380px) {
+  #view-home .header-inner {
+    padding-inline: 12px;
+  }
+
+  #view-home .site-header .brand {
+    font-size: 18px;
+  }
+
+  #view-home .main-nav {
+    gap: 10px;
+    font-size: 13px;
+  }
+
+  #view-home .main-nav .nav-final {
+    padding-inline: 12px;
+  }
+}
+
 /* 03. Hero: image ratio is preserved at all desktop widths */
 .hero {
   position: relative;
@@ -158,6 +176,7 @@ p {
 
 /* 05. Color circles: positions and sizes are proportional to the artwork */
 .color-panel {
+  position: relative;
   background: var(--pale-yellow);
   border-radius: 7px;
   padding: 20px 24px 26px;
@@ -187,11 +206,11 @@ p {
 
 label.bubble {
   cursor: pointer;
-  transition: transform .2s ease;
+  transition: scale .2s ease;
 }
 
 label.bubble:hover {
-  transform: scale(1.09);
+  scale: 1.09;
   z-index: 4;
 }
 
@@ -494,7 +513,31 @@ label.bubble input:focus-visible+span {
   position: relative;
   width: 100%;
   aspect-ratio: 1.45 / 1;
-  background: url("../images/map.svg") center / contain no-repeat;
+}
+
+.map-preview-art {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  height: 100%;
+  aspect-ratio: 863 / 651;
+  transform-origin: top left;
+  will-change: transform;
+}
+
+.map-preview-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.map-preview-shade {
+  position: absolute;
+  /* Match the original preview's shaded rectangle in map coordinates. */
+  inset: calc(100% * 102 / 651) calc(100% * 36 / 863)
+         calc(100% * 60 / 651) calc(100% * 71 / 863);
+  background: rgb(0 0 0 / 24%);
 }
 
 .map-text {
@@ -520,6 +563,7 @@ label.bubble input:focus-visible+span {
 
 /* 07. Comparison */
 .comparison-panel {
+  position: relative;
   background: var(--pale-yellow);
   border-radius: 7px;
   padding: 20px 24px;
@@ -553,6 +597,7 @@ label.bubble input:focus-visible+span {
 }
 
 .info-card h3 {
+  overflow-wrap: anywhere;
   color: var(--orange);
   font-size: 15px;
   letter-spacing: 1.5px;
@@ -660,11 +705,11 @@ label.bubble input:focus-visible+span {
 label.bubble.custom-color {
   overflow: hidden;
   cursor: pointer;
-  transition: transform 0.2s ease;
+  transition: scale 0.2s ease;
 }
 
 label.bubble.custom-color:hover {
-  transform: scale(1.08);
+  scale: 1.08;
 }
 
 /* 显示原生色块，选择后自动显示新颜色 */
@@ -714,159 +759,6 @@ label.bubble.custom-color:focus-within {
 
 .picker-bubbles .custom-color {
   z-index: 1;
-}
-
-/* 气泡漂浮：上下为主，左右轻移，轻微呼吸 */
-@keyframes bubble-float {
-
-  0%,
-  100% {
-    translate: 0 0;
-    scale: 1;
-  }
-
-  25% {
-    translate: var(--float-x) calc(var(--float-y) * -0.6);
-    scale: 1.015;
-  }
-
-  50% {
-    translate: calc(var(--float-x) * 0.3) calc(var(--float-y) * -1);
-    scale: 1.035;
-  }
-
-  75% {
-    translate: calc(var(--float-x) * -0.7) calc(var(--float-y) * -0.35);
-    scale: 1.01;
-  }
-}
-
-.bubble {
-  --float-x: 6px;
-  --float-y: 22px;
-  --float-speed: 8s;
-  --float-delay: -2s;
-
-  animation:
-    bubble-float var(--float-speed) ease-in-out var(--float-delay) infinite;
-}
-
-/* 分组设置不同的幅度、速度、起始时间 */
-.bubble:nth-of-type(5n + 1) {
-  --float-x: 8px;
-  --float-y: 28px;
-  --float-speed: 9s;
-  --float-delay: -3s;
-}
-
-.bubble:nth-of-type(5n + 2) {
-  --float-x: -5px;
-  --float-y: 18px;
-  --float-speed: 7s;
-  --float-delay: -5s;
-}
-
-.bubble:nth-of-type(5n + 3) {
-  --float-x: 10px;
-  --float-y: 32px;
-  --float-speed: 11s;
-  --float-delay: -7s;
-}
-
-.bubble:nth-of-type(5n + 4) {
-  --float-x: -7px;
-  --float-y: 24px;
-  --float-speed: 8.5s;
-  --float-delay: -1s;
-}
-
-.bubble:nth-of-type(5n) {
-  --float-x: 4px;
-  --float-y: 20px;
-  --float-speed: 10s;
-  --float-delay: -6s;
-}
-
-/* 悬停、操作或选中时暂停，方便点击 */
-.bubble:hover,
-.bubble:focus-within,
-.bubble.is-selected,
-.bubble:has(input:checked) {
-  animation-play-state: paused;
-}
-
-/* 小屏幕按比例减小移动幅度 */
-@media (max-width: 600px) {
-  @keyframes bubble-float {
-
-    0%,
-    100% {
-      translate: 0 0;
-      scale: 1;
-    }
-
-    25% {
-      translate:
-        calc(var(--float-x) * 0.5) calc(var(--float-y) * -0.3);
-      scale: 1.015;
-    }
-
-    50% {
-      translate:
-        calc(var(--float-x) * 0.15) calc(var(--float-y) * -0.5);
-      scale: 1.035;
-    }
-
-    75% {
-      translate:
-        calc(var(--float-x) * -0.35) calc(var(--float-y) * -0.175);
-      scale: 1.01;
-    }
-  }
-}
-
-/* 尊重系统的减少动态效果设置 */
-@media (prefers-reduced-motion: reduce) {
-  .bubble {
-    animation: none;
-  }
-}
-
-/* 加大漂浮幅度，放慢速度，保持柔和 */
-.bubble {
-  --float-x: 12px;
-  --float-y: 40px;
-  --float-speed: 10s;
-}
-
-.bubble:nth-of-type(5n + 1) {
-  --float-x: 16px;
-  --float-y: 48px;
-  --float-speed: 12s;
-}
-
-.bubble:nth-of-type(5n + 2) {
-  --float-x: -12px;
-  --float-y: 36px;
-  --float-speed: 10s;
-}
-
-.bubble:nth-of-type(5n + 3) {
-  --float-x: 20px;
-  --float-y: 56px;
-  --float-speed: 14s;
-}
-
-.bubble:nth-of-type(5n + 4) {
-  --float-x: -16px;
-  --float-y: 44px;
-  --float-speed: 11s;
-}
-
-.bubble:nth-of-type(5n) {
-  --float-x: 10px;
-  --float-y: 38px;
-  --float-speed: 13s;
 }
 
 /* 新增：下方的小气泡 */
@@ -979,6 +871,7 @@ label.bubble.custom-color:focus-within {
   background-size: 100% auto;
   background-position: center 54%;
   background-repeat: no-repeat;
+  will-change: transform;
 }
 
 /* 项目说明 */
@@ -1227,15 +1120,16 @@ label.bubble.custom-color:focus-within {
 
 /* 02. 气泡画布 */
 .memory-section .color-panel {
-  padding: 20px 24px 26px;
+  --panel-scale: .9;
+  width: calc(100% * var(--panel-scale));
+  margin: 18px auto 20px;
+  padding: calc(20px * var(--panel-scale)) calc(24px * var(--panel-scale)) calc(26px * var(--panel-scale));
   border-radius: 12px;
   background: var(--pale-yellow);
 }
 
-/* 鼠标进入预览画布时暂停，方便观察 */
-.memory-section .color-panel:hover .bubble,
-.memory-section .color-panel:focus-within .bubble {
-  animation-play-state: paused;
+.memory-section .color-panel .bubble {
+  width: calc(var(--s) / var(--panel-scale));
 }
 
 /* 03. 画布外的操作区域 */
@@ -1373,11 +1267,12 @@ label.bubble.custom-color:focus-within {
   .memory-section {
     padding-top: 12px;
   }
-}/* 01. 首页已选气泡：保留位置，停止漂浮 */
+}
+
+/* 首页已保存颜色的标记 */
 .memory-section .bubble.memory-chosen {
   outline: 2px solid #aeb8a8;
   outline-offset: 5px;
-  animation-play-state: paused;
 }
 
 /* 首页预览不显示原来 radio 的选中边框 */

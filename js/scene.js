@@ -172,6 +172,7 @@ window.ColorDay.sceneCatalog = Object.fromEntries(Object.entries(SCENES).map(([i
   [id, {
     name: config.name,
     ready: Boolean(config.file && config.objects.length),
+    artwork: config.file && "images/" + config.file,
     objectNames: Object.fromEntries(config.objects.map(object => [object.id, object.name]))
   }]
 ));
@@ -279,6 +280,24 @@ function make(tag, attributes) {
 
 /* 03. 创建场景和物件热点 */
 const targets = new Map();
+const previewObserver = "IntersectionObserver" in window
+  ? new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting || !target.isConnected) continue;
+      const image = target.querySelector("image");
+      image.setAttribute("href", image.dataset.src);
+      previewObserver.unobserve(target);
+    }
+  }, { rootMargin: "100px" })
+  : null;
+
+function releaseScene() {
+  previewObserver?.disconnect();
+  svg.replaceChildren();
+  $("object-list").replaceChildren();
+  targets.clear();
+}
+
 function createObjectHint(object, shape, artwork) {
   const bounds = shape.getBBox();
   const padding = Math.max(4, Math.max(bounds.width, bounds.height) * 0.05);
@@ -296,6 +315,10 @@ function createObjectHint(object, shape, artwork) {
   const clip = make("clipPath", { id: clipId });
   clip.append(make("rect", { x, y, width, height }));
   const image = artwork.cloneNode();
+  if (previewObserver) {
+    image.dataset.src = image.getAttribute("href");
+    image.removeAttribute("href");
+  }
   image.setAttribute("clip-path", `url(#${clipId})`);
   preview.append(clip, image);
 
@@ -323,15 +346,14 @@ function createObjectHint(object, shape, artwork) {
   button.dataset.object = object.id;
   button.setAttribute("aria-haspopup", "dialog");
   button.append(preview, label);
+  previewObserver?.observe(preview);
   return button;
 }
 
 function buildScene(id) {
   sceneId = Object.hasOwn(SCENES, id) ? id : 'home';
   scene = SCENES[sceneId];
-  svg.replaceChildren();
-  $('object-list').replaceChildren();
-  targets.clear();
+  releaseScene();
   records = new Map();
   storageReadable = true;
   try {
@@ -348,7 +370,7 @@ svg.setAttribute(
 );
 
 const artwork = make("image", {
-  href: "images/" + scene.file,
+  href: window.ColorDay.sceneCatalog[sceneId].artwork,
   width: 900,
   height: 600,
   overflow: "hidden",
@@ -382,9 +404,6 @@ scene.objects.forEach((object) => {
   link.append(shape, check);
   svg.append(link);
 
-  const button = createObjectHint(object, shape, artwork);
-
-  $("object-list").append(button);
   targets.set(object.id, link);
 
   link.addEventListener("click", (event) => {
@@ -392,6 +411,11 @@ scene.objects.forEach((object) => {
     selectObject(object, link);
   });
 
+});
+
+const buttons = scene.objects.map(object => {
+  const link = targets.get(object.id);
+  const button = createObjectHint(object, link.firstElementChild, artwork);
   button.addEventListener("pointerenter", event => {
     if (event.pointerType !== "touch") link.classList.add("is-hint-hovered");
   });
@@ -403,7 +427,9 @@ scene.objects.forEach((object) => {
   button.addEventListener("click", () => {
     selectObject(object, button);
   });
+  return button;
 });
+$("object-list").append(...buttons);
 
   render();
 }
@@ -735,6 +761,7 @@ window.ColorDay.resetSceneCamera = resetCamera;
 window.addEventListener('app:route', event => {
   resetCamera();
   if(event.detail.view === 'scene') buildScene(event.detail.sceneId);
+  else if (targets.size) releaseScene();
 });
 
 })();

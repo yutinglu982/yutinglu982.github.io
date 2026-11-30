@@ -58,8 +58,9 @@
     line-height: 1.7;
 }
 
-/* 02. 共用首页的画布、气泡布局和动画 */
+/* 02. 选色画布 */
 :where(#view-color) .color-stage{
+    position: relative;
     padding: 20px 24px 26px;
     border-radius: 7px;
     background: var(--pale-yellow);
@@ -72,17 +73,10 @@
     overflow: visible;
 }
 
-/* 鼠标进入或键盘操作时暂停，方便选色 */
-:where(#view-color) .color-stage:hover .bubble,
-:where(#view-color) .color-stage:focus-within .bubble{
-    animation-play-state: paused;
-}
-
 /* 04. 选中边框和对勾 */
 :where(#view-color) .color-stage .is-selected{
     outline: 3px solid #bcbcbc;
     outline-offset: 5px;
-    animation-play-state: paused;
 }
 
 :where(#view-color) .color-stage .color-circle:has(input:focus-visible){
@@ -404,7 +398,6 @@
 
 /* 01. 标题：缩小品牌，标题居中，增加留白 */
 :where(#view-color) .picker-heading{
-    max-width: 680px;
     margin: 0 auto 32px;
     text-align: center;
 }
@@ -727,7 +720,6 @@
 :where(#view-color) .color-stage .is-selected{
     outline: 2px solid #aeb8a8;
     outline-offset: 4px;
-    animation-play-state: paused;
 }
 
 /* 07. 键盘焦点 */
@@ -875,7 +867,7 @@
 }
 
 :where(#view-color) .color-stage .bubble-button:hover:not(:disabled){
-    transform: scale(1.09);
+    transform: scale(var(--bubble-hover-scale, 1));
     z-index: 4;
 }
 
