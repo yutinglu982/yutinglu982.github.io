@@ -11,7 +11,7 @@
       road: 'M355 351 Q360 340 362 321 Q361 312 350 309 L312 301'
     },
     station: {
-      name: '지하철역', scenes: ['platform', 'train'], dot: [468, 277],
+      name: '지하철 안', scenes: ['train'], dot: [468, 277],
       road: 'M355 351 Q385 354 415 350 L464 347'
     },
     school: {
@@ -31,6 +31,8 @@
   const tooltip = document.getElementById('map-tooltip');
   const count = document.getElementById('place-count');
   const hint = document.getElementById('place-hint');
+  const completion = document.getElementById('exploration-done');
+  const completionKey = 'colorOfTheDay.explorationPending';
   const links = [...svg.querySelectorAll('.place')];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -41,6 +43,62 @@
     return print;
   });
   let walk = null;
+  let pendingInMemory = false;
+  let artworkReady;
+
+  function setCompletionPending(pending) {
+    pendingInMemory = pending;
+    try {
+      if (pending) sessionStorage.setItem(completionKey, '1');
+      else sessionStorage.removeItem(completionKey);
+    } catch (error) { /* The current page can still show the completion. */ }
+  }
+
+  function isCompletionPending() {
+    if (pendingInMemory) return true;
+    try { return sessionStorage.getItem(completionKey) === '1'; }
+    catch (error) { return false; }
+  }
+
+  function canShowCompletion() {
+    return !document.hidden && !root.hidden && !root.inert && !document.getElementById('app').inert &&
+      !document.querySelector('.space-transition, .memory-map-transition') &&
+      !completion.open && isCompletionPending();
+  }
+
+  async function showCompletionWhenReady() {
+    if (!canShowCompletion()) return;
+    if (!artworkReady) {
+      const image = new Image();
+      image.src = artwork.dataset.src;
+      artworkReady = image.decode?.().catch(() => {});
+    }
+    await artworkReady;
+    if (!canShowCompletion()) return;
+
+    let colors;
+    try { colors = window.ColorDay.readSceneColors(); }
+    catch (error) { return; }
+    const total = Object.values(window.ColorDay.sceneCatalog).filter(scene => scene.ready).length;
+    if (colors.size !== total) return;
+
+    const swatches = [...colors.values()].map(({ color }) => {
+      const swatch = document.createElement('span');
+      swatch.style.backgroundColor = color;
+      swatch.setAttribute('role', 'img');
+      swatch.setAttribute('aria-label', color);
+      return swatch;
+    });
+    completion.querySelector('.exploration-colors').replaceChildren(...swatches);
+    completion.showModal();
+    setCompletionPending(false);
+  }
+
+  window.ColorDay.queueExplorationCompletion = () => setCompletionPending(true);
+  window.ColorDay.resetExplorationCompletion = () => {
+    setCompletionPending(false);
+    completion.querySelector('.exploration-colors').replaceChildren();
+  };
 
   function showTip(link) {
     const bounds = canvas.getBoundingClientRect();
@@ -144,17 +202,14 @@
     const catalog = window.ColorDay.sceneCatalog;
     const memory = document.getElementById('memory-colors');
     memory.replaceChildren();
-    try {
-      const record = JSON.parse(localStorage.getItem('colorOfTheDay.memorySelection') || 'null');
-      if (Array.isArray(record?.colors)) record.colors.filter(item => /^#[0-9a-f]{6}$/i.test(item?.color)).slice(0, 2).forEach(item => {
-        const swatch = document.createElement('span');
-        swatch.className = 'memory-dot';
-        swatch.style.backgroundColor = item.color;
-        swatch.setAttribute('role', 'img');
-        swatch.setAttribute('aria-label', '기억 색 ' + item.color);
-        memory.append(swatch);
-      });
-    } catch (error) { /* Map browsing remains available. */ }
+    for (const item of window.ColorDay.memoryColors.readSaved()) {
+      const swatch = document.createElement('span');
+      swatch.className = 'memory-dot';
+      swatch.style.backgroundColor = item.color;
+      swatch.setAttribute('role', 'img');
+      swatch.setAttribute('aria-label', '기억 색 ' + item.color);
+      memory.append(swatch);
+    }
 
     links.forEach(link => {
       const place = places[link.dataset.place];
@@ -187,12 +242,19 @@
   window.addEventListener('app:route', event => {
     stopWalk();
     tooltip.hidden = true;
-    if (event.detail.view === 'map') render(event.detail.plannedId);
+    if (event.detail.view === 'map') {
+      render(event.detail.plannedId);
+      requestAnimationFrame(showCompletionWhenReady);
+    }
   });
+  window.addEventListener('app:map-transition-end', () => requestAnimationFrame(showCompletionWhenReady));
   window.addEventListener('pagehide', stopWalk);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) walk?.pause();
-    else walk?.resume();
+    else {
+      walk?.resume();
+      requestAnimationFrame(showCompletionWhenReady);
+    }
   });
   window.addEventListener('keydown', event => {
     if (event.key === 'Escape') stopWalk();

@@ -71,6 +71,7 @@ const SCENES = {
   },
 
   platform: {
+    enabled: false,
     name: "지하철역",
     file: "platform.svg",
     objects: [
@@ -168,7 +169,8 @@ const SCENES = {
   }
 };
 
-window.ColorDay.sceneCatalog = Object.fromEntries(Object.entries(SCENES).map(([id, config]) =>
+const activeScenes = Object.entries(SCENES).filter(([, config]) => config.enabled !== false);
+window.ColorDay.sceneCatalog = Object.fromEntries(activeScenes.map(([id, config]) =>
   [id, {
     name: config.name,
     ready: Boolean(config.file && config.objects.length),
@@ -227,14 +229,19 @@ let active = null;
 let records = new Map();
 let storageReadable = true;
 
-// Older saves can contain several objects per scene. Keep the latest color
-// and carry forward which objects were explored.
-function readSceneColors() {
+function readStoredColors() {
   const stored = JSON.parse(localStorage.getItem(KEY) || "[]");
   if (!Array.isArray(stored)) throw new Error("Invalid collection");
+  return stored;
+}
+
+// Older saves can contain several objects per scene. Keep the latest color
+// and carry forward which objects were explored for active scenes.
+function readSceneColors(stored = readStoredColors()) {
   const colors = new Map();
   for (const record of stored) {
     const id = record?.sceneId === "carriage" ? "train" : record?.sceneId;
+    if (!Object.hasOwn(window.ColorDay.sceneCatalog, id)) continue;
     const objects = SCENES[id]?.objects;
     if (!objects?.some(object => object.id === record.objectId) ||
         !/^#[0-9a-f]{6}$/i.test(record.color)) continue;
@@ -549,7 +556,7 @@ function selectObject(object, trigger) {
   });
 }
 
-function returnFromObject(showCompletion = false) {
+function returnFromObject(onReturn) {
   if (cameraState === "returning") return;
   cameraState = "returning";
   cancelAnimationFrame(cameraFrame);
@@ -562,7 +569,7 @@ function returnFromObject(showCompletion = false) {
       svg.querySelector(".is-camera-target")?.classList.remove("is-camera-target");
       objectTrigger.focus({ preventScroll: true });
       objectTrigger = null;
-      if (showCompletion) $("scene-done").showModal();
+      onReturn?.();
     });
   }
 
@@ -582,6 +589,7 @@ function returnFromObject(showCompletion = false) {
     pullBack();
   };
 }
+
 function moveSceneCursor(event) {
   const rect = sceneSquare.getBoundingClientRect();
   sceneDraftHSV.s = Math.max(0, Math.min(100, (event.clientX - rect.left) / rect.width * 100));
@@ -652,8 +660,11 @@ $("object-form").addEventListener("submit", (event) => {
   }
 
   let next;
+  let inactiveRecords;
   try {
-    next = readSceneColors();
+    const stored = readStoredColors();
+    next = readSceneColors(stored);
+    inactiveRecords = stored.filter(record => SCENES[record?.sceneId]?.enabled === false);
   } catch (error) {
     $("save-error").textContent = "저장된 기록을 읽지 못했어요.";
     return;
@@ -673,7 +684,7 @@ $("object-form").addEventListener("submit", (event) => {
   });
 
   try {
-    localStorage.setItem(KEY, JSON.stringify([...next.values()]));
+    localStorage.setItem(KEY, JSON.stringify([...next.values(), ...inactiveRecords]));
   } catch (error) {
     $("save-error").textContent =
       "저장하지 못했어요. 브라우저 저장 설정을 확인해 주세요.";
@@ -683,7 +694,8 @@ $("object-form").addEventListener("submit", (event) => {
   records = next;
   render();
 
-  returnFromObject(!previous);
+  if (!previous && next.size === activeScenes.length) window.ColorDay.queueExplorationCompletion();
+  returnFromObject(previous ? undefined : () => $("scene-done").showModal());
 });
 
 /* 07. 显示物件状态与全部收集记录 */
@@ -712,7 +724,6 @@ function render() {
       ? "이 공간의 색을 바꾸려면 다른 사물도 살펴보세요."
       : "사물을 골라 이 공간의 색을 남겨 보세요.";
 
-  $("next-scene").hidden = sceneId !== "platform";
   $("scene-nav").querySelectorAll("a").forEach(link => {
     if (link.hash === "#scene/" + sceneId) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -721,7 +732,7 @@ function render() {
   $("total-count").textContent = records.size;
   $("collection-empty").hidden = records.size > 0;
 
-  for (const [id, config] of Object.entries(SCENES)) {
+  for (const [id, config] of activeScenes) {
     const record = records.get(id);
     if (!record) continue;
     const item = document.createElement("div");
@@ -758,6 +769,15 @@ function resetCamera() {
 }
 
 window.ColorDay.resetSceneCamera = resetCamera;
+window.ColorDay.resetSceneCollection = () => {
+  resetCamera();
+  records.clear();
+  storageReadable = true;
+  if (targets.size) releaseScene();
+  $("collection-tray").replaceChildren();
+  $("collection-empty").hidden = false;
+  $("total-count").textContent = "0";
+};
 window.addEventListener('app:route', event => {
   resetCamera();
   if(event.detail.view === 'scene') buildScene(event.detail.sceneId);

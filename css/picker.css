@@ -757,6 +757,8 @@
 
     :where(#view-color) .selection-summary{
         justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px 16px;
         width: 100%;
     }
 

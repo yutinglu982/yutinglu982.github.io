@@ -11,8 +11,7 @@ const initialTitle = pickerTitle.textContent;
 const initialSubtitle = pickerSubtitle.textContent.trim();
 const selected = new Set();
 const bubbles = [];
-const memoryKey = "colorOfTheDay.memorySelection";
-const draftKey = "colorOfTheDay.memoryDraft";
+const { limit, savedKey, draftKey, readSaved, readDraft } = window.ColorDay.memoryColors;
 
 let activeBubble = null;
 let completed = false;
@@ -136,8 +135,9 @@ for (let number = 1; number <= 42; number++) {
 
   const style = getComputedStyle(bubble);
 
-  bubble.dataset.color =
+  bubble.dataset.baseColor =
     normalizeHex(style.getPropertyValue("--c")) || "#FFFFFF";
+  bubble.dataset.color = bubble.dataset.baseColor;
 
   bubble.style.setProperty("--paint", bubble.dataset.color);
 
@@ -154,7 +154,7 @@ for (let number = 1; number <= 42; number++) {
   bubble.addEventListener("click", () => {
     if (completed) return;
 
-    if (selected.size >= 2 && !selected.has(bubble)) return;
+    if (selected.size >= limit && !selected.has(bubble)) return;
 
     activeBubble = bubble;
 
@@ -258,8 +258,8 @@ function update() {
   pickerSubtitle.textContent = completed
     ? "오늘 지나온 공간에서 미처 발견하지 못한 색을 찾아보세요."
     : initialSubtitle;
-  $("count").textContent = `${selected.size} / 2`;
-  $("finish").disabled = selected.size !== 2 || completed;
+  $("count").textContent = `${selected.size} / ${limit}`;
+  $("finish").disabled = selected.size !== limit || completed;
   $("finish").hidden = completed;
   $("done-actions").hidden = !completed;
   $("hint").hidden = completed;
@@ -268,7 +268,7 @@ function update() {
     const chosen = selected.has(bubble);
 
     bubble.disabled =
-      completed || (selected.size >= 2 && !chosen);
+      completed || (selected.size >= limit && !chosen);
 
     bubble.classList.toggle("is-selected", chosen);
 
@@ -314,7 +314,7 @@ function update() {
     $("slots").append(chip);
   });
 
-  for (let index = selected.size; index < 2; index++) {
+  for (let index = selected.size; index < limit; index++) {
     const empty = document.createElement("span");
 
     empty.className = "empty-slot";
@@ -324,16 +324,16 @@ function update() {
   }
 
   $("hint").textContent =
-    selected.size === 2
-      ? "두 가지 색을 골랐어요. 완료하거나 ×로 선택을 취소해 주세요."
-      : selected.size === 1
-        ? "한 가지 색을 더 골라 주세요."
-        : "원을 눌러 원하는 색을 두 가지 골라 주세요.";
+    selected.size === limit
+      ? "색 3개를 골랐어요. 완료하거나 ×로 선택을 취소해 주세요."
+      : selected.size
+        ? `색 ${limit - selected.size}개를 더 골라 주세요.`
+        : "원을 눌러 원하는 색 3개를 골라 주세요.";
 }
 
 /* 09. 最终确认弹框 */
 $("finish").addEventListener("click", () => {
-  if (selected.size !== 2 || completed) return;
+  if (selected.size !== limit || completed) return;
 
   $("confirmation-colors").replaceChildren();
 
@@ -375,8 +375,7 @@ function selectedColors() {
 
 function saveDraft() {
   try {
-    if (selected.size) sessionStorage.setItem(draftKey, JSON.stringify({ colors: selectedColors() }));
-    else sessionStorage.removeItem(draftKey);
+    sessionStorage.setItem(draftKey, JSON.stringify({ colors: selectedColors() }));
   } catch (error) { /* The current selection remains available in memory. */ }
 }
 
@@ -384,17 +383,22 @@ function clearDraft() {
   try { sessionStorage.removeItem(draftKey); } catch (error) { /* Optional draft storage. */ }
 }
 
-window.ColorDay.readMemoryDraft = () => selected.size === 2 ? selectedColors() : [];
+window.ColorDay.readMemoryDraft = () => selected.size === limit ? selectedColors() : [];
 window.ColorDay.resetMemoryPicker = () => {
   selected.clear();
   completed = false;
-  clearDraft();
+  activeBubble = null;
+  hsv = { h: 0, s: 0, v: 100 };
+  for (const bubble of bubbles) {
+    bubble.dataset.color = bubble.dataset.baseColor;
+    bubble.style.setProperty("--paint", bubble.dataset.baseColor);
+  }
   update();
 };
 
 /* 最终确认：保存颜色及其对应的气泡编号 */
 $("confirm-selection").addEventListener("click", () => {
-  if (selected.size !== 2 || completed) return;
+  if (selected.size !== limit || completed) return;
 
   const record = {
     version: 1,
@@ -408,7 +412,7 @@ $("confirm-selection").addEventListener("click", () => {
      * 用于首页标记气泡、重新修改和后续对比。
      */
     localStorage.setItem(
-      memoryKey,
+      savedKey,
       JSON.stringify(record)
     );
   } catch (error) {
@@ -428,24 +432,15 @@ $("confirm-selection").addEventListener("click", () => {
 
 $("reselect-memory").addEventListener("click", () => {
   completed = false;
+  saveDraft();
   update();
   selected.values().next().value?.focus({ preventScroll: true });
 });
 
 // Restore saved colors once. Route changes keep the current picker state in memory.
-function readSelection(storage, key) {
-  try {
-    const { colors } = JSON.parse(window[storage].getItem(key) || "null") || {};
-    if (Array.isArray(colors)) return colors;
-  } catch (error) { /* Unavailable or invalid storage has no selection. */ }
-  return [];
-}
-
 function restoreMemory() {
-  const saved = readSelection("localStorage", memoryKey);
-  const draft = readSelection("sessionStorage", draftKey);
-  for (const item of saved.length ? saved : draft) {
-    if (selected.size >= 2) break;
+  const draft = readDraft();
+  for (const item of draft ?? readSaved()) {
     if (!item || !/^b\d{2}$/.test(item.bubbleId) || !/^#[0-9a-f]{6}$/i.test(item.color)) continue;
     const bubble = bubbles.find(element => element.classList.contains(item.bubbleId));
     if (!bubble || selected.has(bubble)) continue;
@@ -453,7 +448,7 @@ function restoreMemory() {
     bubble.style.setProperty("--paint", item.color);
     selected.add(bubble);
   }
-  completed = saved.length > 0 && selected.size === 2;
+  completed = draft === null && selected.size === limit;
   update();
 }
 restoreMemory();

@@ -15,7 +15,7 @@
 
   function canonicalHash(hash) {
     if (hash === '#explore') return '#explore-map';
-    if (hash === '#scene/carriage') return '#scene/train';
+    if (hash === '#scene/carriage' || hash === '#scene/platform') return '#scene/train';
     return hash;
   }
 

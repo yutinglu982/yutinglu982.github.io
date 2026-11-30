@@ -28,6 +28,9 @@
             root.inert = inert;
             if (!root.hidden) root.querySelector(".map-heading .brand").focus({ preventScroll: true });
         }
+        if (task.handoff && document.body.dataset.view === "map") {
+            window.dispatchEvent(new Event("app:map-transition-end"));
+        }
     }
 
     function animate(task, node, frames, options) {
@@ -556,6 +559,9 @@
       if (target.tagName === "H1") target.tabIndex = -1;
       target.focus({ preventScroll: true });
     }
+    if (task.committed && document.body.dataset.view === "map") {
+      window.dispatchEvent(new Event("app:map-transition-end"));
+    }
   }
 
   function conceal(task, node) {
@@ -624,7 +630,7 @@
         (current.view !== "scene" && next.view !== "scene")) return false;
     const source = canvasFor(current);
     const openDialog = document.querySelector("dialog[open]");
-    if (!source || (openDialog && openDialog.id !== "scene-done")) return false;
+    if (!source || (openDialog && !openDialog.matches("#view-scene .done-dialog"))) return false;
     const layer = document.createElement("div");
     const paper = document.createElement("div");
     layer.className = "space-transition";

@@ -177,47 +177,10 @@ if (scrollLink && memorySection) {
 
   let renderedColors = "[]";
 
-  function readColors() {
-    try {
-      const record = JSON.parse(
-        localStorage.getItem("colorOfTheDay.memorySelection") || "null"
-      );
-
-      if (!record || !Array.isArray(record.colors)) return [];
-
-      const colors = [];
-      const seen = new Set();
-
-      for (const item of record.colors) {
-        if (colors.length >= 2) break;
-
-        if (
-          !item ||
-          !/^b\d{2}$/.test(item.bubbleId) ||
-          !/^#[0-9a-f]{6}$/i.test(item.color) ||
-          seen.has(item.bubbleId)
-        ) {
-          continue;
-        }
-
-        const exists = previewBubbles.some(
-          (bubble) => bubble.classList.contains(item.bubbleId)
-        );
-
-        if (!exists) continue;
-
-        seen.add(item.bubbleId);
-        colors.push(item);
-      }
-
-      return colors;
-    } catch (error) {
-      return [];
-    }
-  }
-
   function renderMemoryState() {
-    const colors = readColors();
+    const colors = window.ColorDay.memoryColors.readSaved().filter(item =>
+      previewBubbles.some(bubble => bubble.classList.contains(item.bubbleId))
+    );
     const nextColors = JSON.stringify(colors);
     if (nextColors === renderedColors) return;
     renderedColors = nextColors;

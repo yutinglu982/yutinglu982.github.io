@@ -67,7 +67,7 @@ body {
 
 #app :where(button, a:not(.brand, .picker-brand), .scene-slider, .editor-slider,
             .selection-hint, .memory-done-actions p, .scene-instruction,
-            .map-tooltip, #place-hint, .results-report-action p, [role="alert"]) {
+            .map-tooltip, #place-hint, [role="alert"]) {
   font-weight: 500;
 }
 

@@ -281,7 +281,7 @@
           <h1 id="picker-title">오늘은 어떤 색이었나요?</h1>
 
           <p id="picker-subtitle">
-            오늘을 떠올리며, 마음에 남은 색을 두 가지 골라 보세요.
+            오늘 하루를 떠올리며 기억에 남는 색 3개를 선택해 보세요.
           </p>
         </header>
 
@@ -289,7 +289,7 @@
         <section class="color-stage" aria-label="오늘의 색 선택">
           <fieldset class="bubble-field color-field">
             <legend class="sr-only">
-              원을 눌러 두 가지 색을 선택하세요.
+              원을 눌러 색 3개를 선택하세요.
             </legend>
           </fieldset>
         </section>
@@ -303,7 +303,7 @@
           <div class="selection-summary">
             <p>
               선택한 색
-              <strong id="count">0 / 2</strong>
+              <strong id="count">0 / 3</strong>
             </p>
 
             <div class="selected-slots" id="slots"></div>
@@ -441,7 +441,7 @@
               </a>
 
               <!-- 地铁站 -->
-              <a class="place" href="#scene/platform" data-place="station" aria-label="지하철역 선택"
+              <a class="place" href="#scene/train" data-place="station" aria-label="지하철 안 선택"
                 style="--place-color: #d9c9f2;">
                 <polygon points="
                 397,259 516,254 532,272 521,275
@@ -469,12 +469,22 @@
             <span id="place-count"></span>
             <span id="place-hint">오늘 지나온 장소를 선택해 보세요.</span>
           </p>
-          <a href="#reality">오늘의 색 확인하기 →</a>
+          <a href="#results/compare">오늘의 색 확인하기 →</a>
 
         </footer>
       </div>
 
 
+      <dialog id="exploration-done" aria-labelledby="exploration-title"
+        aria-describedby="exploration-description">
+        <h2 id="exploration-title">오늘의 색을 모두 모았어요!</h2>
+        <div id="exploration-colors" class="exploration-colors" role="group" aria-label="오늘 모은 색"></div>
+        <div id="exploration-description">
+          <p>오늘 지나온 공간의 색을 모두 기록했어요.</p>
+          <p>이제 오늘의 색을 다시 바라볼까요?</p>
+        </div>
+        <a class="exploration-action" href="#results/compare" autofocus>완료 · 오늘의 색 확인하기 →</a>
+      </dialog>
     </section>
     <section id="view-scene" class="app-view scene-view" aria-label="공간의 색" hidden>
       <div class="scene-page">
@@ -495,7 +505,6 @@
         <nav id="scene-nav" class="scene-nav" aria-label="장소 이동">
           <a href="#scene/home">집</a>
           <a href="#scene/cafe">카페</a>
-          <a href="#scene/platform">지하철역</a>
           <a href="#scene/train">지하철 안</a>
           <a href="#scene/bus">버스</a>
           <a href="#scene/school">학교</a>
@@ -509,7 +518,6 @@
             <div class="object-list" id="object-list" role="group" aria-label="살펴볼 사물"></div>
             <footer class="scene-footer">
               <p id="scene-status" role="status"></p>
-              <a id="next-scene" class="primary" href="#scene/train" hidden>지하철 안으로 →</a>
               <a href="#reality">오늘의 색 확인하기 →</a>
             </footer>
           </div>
@@ -560,39 +568,64 @@
         </div>
       </dialog>
 
-
     </section>
     <section id="view-results" class="app-view results-view" aria-labelledby="results-title" hidden>
       <h1 class="results-brand" id="results-title">Color of the Day</h1>
       <div class="results-palette">
-        <section id="results-memory-row" class="results-row" aria-labelledby="results-memory-label" hidden>
-          <h2 id="results-memory-label">기억</h2>
-          <div id="results-memory-colors" class="results-colors"></div>
-        </section>
-        <section class="results-row" aria-labelledby="results-actual-label">
-          <h2 id="results-actual-label" hidden>실제</h2>
-          <div id="results-actual-colors" class="results-colors"></div>
-        </section>
-      </div>
-      <div class="results-actions">
-        <button id="results-compare" type="button">기억과 실제 비교하기 →</button>
-        <button id="results-restart" type="button" hidden>오늘 다시 바라보기</button>
-        <div id="results-report-action" class="results-report-action" hidden>
-          <p>오늘의 색 리포트를 확인해 볼까요?</p>
-          <button id="results-open-report" type="button">리포트 확인하기 →</button>
+        <div class="results-content">
+          <div class="results-rows">
+            <section id="results-memory-row" class="results-row" aria-labelledby="results-memory-label" hidden>
+              <h2 id="results-memory-label">기억</h2>
+              <div id="results-memory-colors" class="results-colors"></div>
+            </section>
+            <section class="results-row" aria-labelledby="results-actual-label">
+              <h2 id="results-actual-label">실제</h2>
+              <div id="results-actual-colors" class="results-colors"></div>
+            </section>
+          </div>
+          <div class="results-actions">
+            <button id="results-compare" type="button">back</button>
+            <button id="results-review" type="button" hidden>오늘 다시 바라보기</button>
+            <div id="results-report-action" class="results-report-action">
+              <p>오늘의 색 리포트를 확인해 볼까요?</p>
+              <button id="results-open-report" type="button">리포트 확인하기 →</button>
+            </div>
+            <a id="results-map" href="#explore-map" hidden>← 지도로</a>
+          </div>
         </div>
-        <a id="results-map" href="#explore-map" hidden>← 지도로</a>
-        <p id="results-error" role="alert"></p>
       </div>
+      <dialog id="restart-day" aria-labelledby="restart-day-title" aria-describedby="restart-day-description">
+        <h2 id="restart-day-title">하루를 다시 시작할까요?</h2>
+        <div id="restart-day-description">
+          <p>지금까지 기록한 색이 모두 사라져요.</p>
+          <p>새로운 하루를 시작하시겠어요?</p>
+        </div>
+        <p id="restart-day-error" role="alert" hidden>기록을 지우지 못했어요. 저장 설정을 확인해 주세요.</p>
+        <div class="restart-day-actions">
+          <button id="restart-day-yes" type="button">YES</button>
+          <button id="restart-day-no" type="button" autofocus>NO</button>
+        </div>
+      </dialog>
     </section>
     <section id="view-report" class="app-view results-view report-view" aria-labelledby="report-title" hidden>
       <h1 class="results-brand" id="report-title">Color of the Day</h1>
       <div class="results-palette">
-        <div id="report-colors" class="results-colors" aria-label="오늘의 색 리포트"></div>
-      </div>
-      <div class="results-actions">
-        <p>오늘도 당신만의 색으로 기억됩니다.</p>
-        <button id="report-home" type="button">처음으로 돌아가기 →</button>
+        <div class="results-content">
+          <div class="results-rows">
+            <section class="results-row" aria-labelledby="report-memory-label">
+              <h2 id="report-memory-label">기억</h2>
+              <div id="report-memory-colors" class="results-colors"></div>
+            </section>
+            <section class="results-row" aria-labelledby="report-actual-label">
+              <h2 id="report-actual-label">실제</h2>
+              <div id="report-colors" class="results-colors" aria-label="오늘의 색 리포트"></div>
+            </section>
+          </div>
+          <div class="results-actions">
+            <p>오늘도 당신만의 색으로 기억됩니다.</p>
+            <button id="report-home" type="button">처음으로 돌아가기 →</button>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -600,6 +633,7 @@
     <p class="noscript-message">색 선택과 지도 탐색을 사용하려면 JavaScript를 활성화해 주세요.</p>
   </noscript>
   <script src="js/app.js"></script>
+  <script src="js/memory-colors.js"></script>
   <script src="js/home.js"></script>
   <script src="js/script.js"></script>
   <script src="js/bubble-motion.js"></script>

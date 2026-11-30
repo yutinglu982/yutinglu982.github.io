@@ -7,14 +7,17 @@
   const actual = $("results-actual-colors");
   const memory = $("results-memory-colors");
   const report = $("view-report");
+  const reportMemory = $("report-memory-colors");
   const reportColors = $("report-colors");
   const openReport = $("results-open-report");
   const reportHome = $("report-home");
   const compare = $("results-compare");
   const realityCompare = $("reality-compare");
-  const restart = $("results-restart");
+  const review = $("results-review");
+  const restartDay = $("restart-day");
+  const restartError = $("restart-day-error");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const memoryKey = "colorOfTheDay.memorySelection";
+  const { savedKey, draftKey, readSaved } = window.ColorDay.memoryColors;
   const sceneKey = "colorOfTheDay.observedColors";
   const validColor = color => typeof color === "string" && /^#[a-f\d]{6}$/i.test(color);
   const formatTime = new Intl.DateTimeFormat("ko-KR", {
@@ -27,20 +30,13 @@
   let fromReality = false;
   let showingResults = false;
   let timers = [];
-  let animations = [];
   let pageFade = null;
   let detailListeners;
   let detailFrame = 0;
 
   function readMemory() {
-    try {
-      const { colors } = JSON.parse(localStorage.getItem(memoryKey)) || {};
-      const saved = Array.isArray(colors)
-        ? colors.filter(item => validColor(item?.color)).slice(0, 2) : [];
-      if (saved.length === 2) return saved;
-      const draft = window.ColorDay.readMemoryDraft();
-      return draft.length ? draft : saved;
-    } catch (error) { return window.ColorDay.readMemoryDraft(); }
+    const saved = readSaved();
+    return saved.length ? saved : window.ColorDay.readMemoryDraft();
   }
 
   function readActual() {
@@ -66,8 +62,8 @@
   }
 
   function makeTile(record, index, row) {
-    const remembered = row === memory;
-    const reporting = row === reportColors;
+    const remembered = row === memory || row === reportMemory;
+    const reporting = row === reportColors || row === reportMemory;
     const tile = document.createElement("div");
     tile.className = "results-tile";
     const card = document.createElement("button");
@@ -95,10 +91,12 @@
     else {
       if (place) details.push(`장소: ${place}`);
       if (objectName) details.push(`물품: ${objectName}`);
-      if (savedTime) details.push(`시간: ${formatTime.format(savedTime)}`);
     }
-    if (!reporting) details.push(`색상: ${record.color}`);
-    for (const detail of details) {
+    const colorDetail = `색상: ${record.color}`;
+    const noteDetails = [...details];
+    if (savedTime && !remembered) noteDetails.push(`시간: ${formatTime.format(savedTime)}`);
+    if (!reporting) noteDetails.push(colorDetail);
+    for (const detail of noteDetails) {
       const line = document.createElement("div");
       line.textContent = detail;
       note.append(line);
@@ -107,15 +105,23 @@
     const circle = document.createElement("span");
     circle.className = "results-circle";
     card.append(circle);
-    tile.append(card, note);
-    tile.addEventListener("pointerenter", event => {
-      if (event.pointerType === "mouse" && (reporting || root.classList.contains("is-comparing")) && !pinnedCard) {
-        showDetails(card);
+    if (!reporting) {
+      const inline = document.createElement("span");
+      inline.className = "results-inline-details";
+      inline.id = note.id + "-inline";
+      card.setAttribute("aria-controls", note.id + " " + inline.id);
+      for (const detail of [...(remembered ? [] : [place, objectName].filter(Boolean)), record.color]) {
+        const line = document.createElement("span");
+        line.textContent = detail;
+        inline.append(line);
       }
-    });
-    tile.addEventListener("pointerleave", () => {
-      if (!pinnedCard && openCard === card) closeDetails();
-    });
+      const rgb = record.color.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255)
+        .map(channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
+      const luminance = rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722;
+      if (luminance < .55) inline.style.color = luminance <= .183 ? "#fff" : "#000";
+      card.append(inline);
+    }
+    tile.append(card, note);
     return tile;
   }
 
@@ -124,7 +130,8 @@
     if (records.length) return;
     const empty = document.createElement("p");
     empty.className = "results-empty";
-    empty.textContent = row === memory ? "저장한 기억 색이 없어요." : "아직 모은 색이 없어요.";
+    empty.textContent = row === memory || row === reportMemory
+      ? "저장한 기억 색이 없어요." : "아직 모은 색이 없어요.";
     row.append(empty);
   }
 
@@ -136,7 +143,7 @@
 
   function closeDetails() {
     if (!openCard) return;
-    detailListeners.abort();
+    detailListeners?.abort();
     cancelAnimationFrame(detailFrame);
     detailFrame = 0;
     openCard.setAttribute("aria-expanded", "false");
@@ -148,25 +155,42 @@
     if (!openCard) return;
     const note = openCard.nextElementSibling;
     const tile = openCard.parentElement.getBoundingClientRect();
-    const gutter = 10;
-    const viewport = window.visualViewport;
-    const leftEdge = viewport?.offsetLeft ?? 0;
-    const topEdge = viewport?.offsetTop ?? 0;
-    const rightEdge = leftEdge + (viewport?.width ?? document.documentElement.clientWidth);
-    const bottomEdge = topEdge + (viewport?.height ?? window.innerHeight);
+    const panel = openCard.closest(".results-palette").getBoundingClientRect();
+    const rows = openCard.closest(".results-rows").getBoundingClientRect();
+    const gutter = 8;
     const width = note.offsetWidth;
-    const height = note.offsetHeight;
     const center = tile.left + tile.width / 2;
-    const left = Math.max(leftEdge + gutter, Math.min(center - width / 2, rightEdge - width - gutter));
-    const below = tile.bottom + 7;
-    const above = tile.top - height - 18;
-    const preferAbove = below + height > bottomEdge - gutter &&
-      tile.top - topEdge > bottomEdge - tile.bottom;
-    const top = Math.max(topEdge + gutter, Math.min(preferAbove ? above : below, bottomEdge - height - gutter));
+    const left = Math.max(panel.left + gutter, Math.min(center - width / 2, panel.right - width - gutter));
     note.style.setProperty("--note-left", `${left - tile.left}px`);
-    note.style.setProperty("--note-top", `${top - tile.top}px`);
+    const top = report.contains(openCard)
+      ? reportNoteTop(note, tile, panel, left, gutter) - tile.top
+      : rows.bottom + gutter - tile.top;
+    note.style.setProperty("--note-top", `${top}px`);
     note.style.setProperty("--note-arrow", `${Math.min(width - 14, Math.max(14, center - left))}px`);
-    note.classList.toggle("is-above", preferAbove);
+  }
+
+  function reportNoteTop(note, tile, panel, left, gutter) {
+    const height = note.offsetHeight;
+    const below = tile.bottom + gutter;
+    const above = tile.top - height - gutter;
+    const min = panel.top + gutter;
+    const max = panel.bottom - height - gutter;
+    const row = openCard.closest(".results-row");
+    const other = (row.nextElementSibling || row.previousElementSibling).getBoundingClientRect();
+    const overlapsHorizontally = left < other.right && left + note.offsetWidth > other.left;
+    const ranges = overlapsHorizontally
+      ? [[min, Math.min(max, other.top - height - 4)], [Math.max(min, other.bottom + 4), max]]
+      : [[min, max]];
+
+    for (const top of [below, above]) {
+      if (ranges.some(([start, end]) => top >= start && top <= end)) return top;
+    }
+    // In the compact layout, keep the note inside the panel and clear of the other row.
+    return ranges
+      .filter(([start, end]) => start <= end)
+      .map(([start, end]) => Math.max(start, Math.min(below, end)))
+      .sort((a, b) => Math.abs(a - below) - Math.abs(b - below))[0]
+      ?? Math.max(min, Math.min(below, max));
   }
 
   function queueDetailsPosition() {
@@ -181,7 +205,11 @@
     closeDetails();
     openCard = card;
     openCard.setAttribute("aria-expanded", "true");
-    openCard.setAttribute("aria-describedby", openCard.getAttribute("aria-controls"));
+    if (root.contains(card) && root.classList.contains("is-comparing")) {
+      openCard.setAttribute("aria-describedby", card.querySelector(".results-inline-details").id);
+      return;
+    }
+    openCard.setAttribute("aria-describedby", openCard.nextElementSibling.id);
     positionDetails();
     detailListeners = new AbortController();
     const options = { passive: true, signal: detailListeners.signal };
@@ -189,6 +217,7 @@
       viewport?.addEventListener("resize", queueDetailsPosition, options);
       viewport?.addEventListener("scroll", queueDetailsPosition, options);
     }
+    openCard.closest(".results-content")?.addEventListener("scroll", queueDetailsPosition, options);
   }
 
   function clearDetails() {
@@ -198,9 +227,7 @@
 
   function clearMotion() {
     timers.forEach(clearTimeout);
-    animations.forEach(animation => animation.cancel());
     timers = [];
-    animations = [];
     root.classList.remove("is-closing", "is-filling", "is-revealing");
     compare.disabled = false;
   }
@@ -214,8 +241,7 @@
     $("results-memory-row").hidden = false;
     $("results-actual-label").hidden = false;
     compare.hidden = true;
-    restart.hidden = false;
-    $("results-report-action").hidden = false;
+    review.hidden = false;
     if (reveal) root.classList.add("is-revealing");
   }
 
@@ -253,8 +279,10 @@
   }
 
   openReport.addEventListener("click", () => {
-    if (!root.classList.contains("is-comparing") || root.hidden) return;
-    fadeTo(root, openReport, "#report", report, "report");
+    if (root.hidden) return;
+    const source = root.classList.contains("is-comparing") ? root.querySelector(".results-content") : root;
+    fadeTo(source, openReport, "#report",
+      report.querySelector(".results-content"), "report");
   });
   reportHome.addEventListener("click", () => {
     fadeTo(report, reportHome, "#top", $("view-home"), "home");
@@ -282,10 +310,14 @@
 
   compare.addEventListener("click", () => {
     if (compare.disabled) return;
+    if (openCard) {
+      clearDetails();
+      return;
+    }
     clearDetails();
     if (!canAnimate() || !actual.querySelector(".results-tile")) {
       window.ColorDay.navigate("#results/compare");
-      restart.focus({ preventScroll: true });
+      review.focus({ preventScroll: true });
       return;
     }
     clearMotion();
@@ -297,16 +329,33 @@
     }, 250));
   });
 
-  restart.addEventListener("click", () => {
-    if (!window.confirm("저장한 기억 색과 오늘 모은 색을 지우고 처음부터 다시 시작할까요?")) return;
+  review.addEventListener("click", () => {
+    if (root.hidden || !root.classList.contains("is-comparing") || pageFade || restartDay.open) return;
+    restartError.hidden = true;
+    restartDay.showModal();
+  });
+
+  $("restart-day-no").addEventListener("click", () => restartDay.close());
+
+  $("restart-day-yes").addEventListener("click", () => {
+    if (!restartDay.open) return;
     try {
-      localStorage.removeItem(memoryKey);
+      sessionStorage.removeItem(draftKey);
+      localStorage.removeItem(savedKey);
       localStorage.removeItem(sceneKey);
     } catch (error) {
-      $("results-error").textContent = "색 기록을 지우지 못했어요. 저장 설정을 확인해 주세요.";
+      restartError.hidden = false;
       return;
     }
+    clearDetails();
     window.ColorDay.resetMemoryPicker();
+    window.ColorDay.resetSceneCollection();
+    window.ColorDay.resetExplorationCompletion();
+    window.ColorDay.renderMap();
+    refresh();
+    reportMemory.replaceChildren();
+    reportColors.replaceChildren();
+    restartDay.close();
     window.ColorDay.navigate("#top", true);
   });
 
@@ -342,6 +391,7 @@
     const reveal = comparing && fromReality;
     fromReality = false;
     if (view === "report") {
+      renderRow(reportMemory, readMemory());
       renderRow(reportColors, readActual());
     }
     if (view !== "results") {
@@ -355,38 +405,28 @@
     const animateComparison = comparing && showingResults &&
       root.classList.contains("is-filling") && canAnimate();
     clearMotion();
-    $("results-error").textContent = "";
     if (!showingResults || !animateComparison) refresh();
     showingResults = true;
 
     if (comparing) {
       enterComparison(animateComparison || reveal);
-      if (animateComparison) restart.focus({ preventScroll: true });
+      if (animateComparison) review.focus({ preventScroll: true });
       return;
     }
 
     root.classList.remove("is-comparing");
-    $("results-memory-row").hidden = true;
-    $("results-actual-label").hidden = true;
+    $("results-memory-row").hidden = false;
     compare.hidden = false;
-    restart.hidden = true;
-    $("results-report-action").hidden = true;
-    if (canAnimate()) {
-      [...actual.querySelectorAll(".results-tile")].forEach((tile, index) => {
-        animations.push(tile.animate(
-          [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
-          { duration: 320, delay: index * 125, easing: "ease-out", fill: "backwards" }
-        ));
-      });
-    }
+    review.hidden = true;
   });
 
   window.addEventListener("storage", event => {
-    if (showingResults && [sceneKey, memoryKey, null].includes(event.key)) {
+    if (showingResults && [sceneKey, savedKey, null].includes(event.key)) {
       clearDetails();
       refresh();
-    } else if (!report.hidden && [sceneKey, null].includes(event.key)) {
+    } else if (!report.hidden && [sceneKey, savedKey, null].includes(event.key)) {
       clearDetails();
+      renderRow(reportMemory, readMemory());
       renderRow(reportColors, readActual());
     }
   });
