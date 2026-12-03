@@ -627,8 +627,24 @@
           </div>
         </div>
       </div>
+      <button id="report-make-card" class="keepsake-button" type="button" aria-haspopup="dialog" disabled>오늘의 색 카드 만들기 →</button>
     </section>
   </main>
+  <dialog id="report-keepsake" aria-labelledby="keepsake-title" tabindex="-1">
+    <div class="keepsake-content">
+      <article class="keepsake-card">
+        <h2 id="keepsake-title">Color of the Day<span class="keepsake-baseline" aria-hidden="true"></span></h2>
+        <div class="keepsake-colors"></div>
+        <div class="keepsake-flight" aria-hidden="true"></div>
+        <p class="keepsake-date"><time></time><span class="keepsake-baseline" aria-hidden="true"></span></p>
+      </article>
+      <div class="keepsake-actions" inert>
+        <button id="keepsake-save" class="keepsake-button" type="button">이미지 저장 ↓</button>
+        <button id="keepsake-close" class="keepsake-button" type="button">닫기 ×</button>
+      </div>
+      <p class="keepsake-error" role="alert" hidden>이미지를 저장할 수 없습니다. 다시 시도해 주세요.</p>
+    </div>
+  </dialog>
   <noscript>
     <p class="noscript-message">색 선택과 지도 탐색을 사용하려면 JavaScript를 활성화해 주세요.</p>
   </noscript>

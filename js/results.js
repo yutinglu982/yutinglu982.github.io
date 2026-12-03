@@ -11,6 +11,16 @@
   const reportColors = $("report-colors");
   const openReport = $("results-open-report");
   const reportHome = $("report-home");
+  const makeKeepsake = $("report-make-card");
+  const keepsake = $("report-keepsake");
+  const keepsakeCard = keepsake.querySelector(".keepsake-card");
+  const keepsakeColors = keepsake.querySelector(".keepsake-colors");
+  const keepsakeFlight = keepsake.querySelector(".keepsake-flight");
+  const keepsakeDate = keepsake.querySelector("time");
+  const keepsakeActions = keepsake.querySelector(".keepsake-actions");
+  const keepsakeError = keepsake.querySelector(".keepsake-error");
+  const saveKeepsake = $("keepsake-save");
+  const closeKeepsake = $("keepsake-close");
   const compare = $("results-compare");
   const realityCompare = $("reality-compare");
   const review = $("results-review");
@@ -33,6 +43,8 @@
   let pageFade = null;
   let detailListeners;
   let detailFrame = 0;
+  let keepsakeSession;
+  let keepsakeAnimations = [];
 
   function readMemory() {
     const saved = readSaved();
@@ -60,6 +72,228 @@
       return [];
     }
   }
+
+  function renderReport() {
+    const remembered = readMemory();
+    const observed = readActual();
+    renderRow(reportMemory, remembered);
+    renderRow(reportColors, observed);
+    makeKeepsake.disabled = !hasKeepsakeColors(remembered, observed);
+  }
+
+  function hasKeepsakeColors(remembered, observed) {
+    return remembered.length === 3 && observed.length === 5 &&
+      [...remembered, ...observed].every(record => validColor(record.color));
+  }
+
+  function resetKeepsake() {
+    keepsakeSession = undefined;
+    for (const animation of keepsakeAnimations) animation.cancel();
+    keepsakeAnimations = [];
+    keepsake.classList.remove("is-assembling", "is-revealing");
+    keepsakeFlight.replaceChildren();
+    keepsakeColors.replaceChildren();
+    keepsakeActions.inert = true;
+    keepsakeError.hidden = true;
+    saveKeepsake.disabled = false;
+  }
+
+  function revealKeepsakeActions(animate) {
+    keepsakeActions.inert = false;
+    closeKeepsake.focus({ preventScroll: true });
+    if (animate) {
+      keepsakeAnimations.push(keepsakeActions.animate(
+        [{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" }
+      ));
+    }
+  }
+
+  async function animateKeepsake(session) {
+    const duration = 5000;
+    const easeOut = "cubic-bezier(.2,.65,.28,1)";
+    const easeInOut = "cubic-bezier(.45,0,.25,1)";
+    const pose = (x, y, z, pitch, yaw, tilt, scale) =>
+      `perspective(680px) translate3d(${x}%, ${y}, ${z}px) rotateX(${pitch}deg) rotateY(${yaw}deg) rotateZ(${tilt}deg) scale(${scale})`;
+    const makeFrame = (time, transform, opacity = 1, easing = easeOut) =>
+      ({ offset: time / duration, transform, opacity, easing });
+
+    const animations = session.colors.flatMap((color, index) => {
+      const tile = document.createElement("div");
+      const frame = document.createElement("div");
+      const swatch = document.createElement("div");
+      tile.className = "keepsake-flight-tile";
+      frame.className = "keepsake-flight-frame";
+      swatch.className = "keepsake-flight-color";
+      swatch.style.backgroundColor = color;
+      tile.append(frame, swatch);
+      keepsakeFlight.append(tile);
+
+      const column = index % 4;
+      const row = Math.floor(index / 4);
+      const direction = index % 2 ? -1 : 1;
+      // Each temporary card starts in the same grid cell as its final swatch.
+      // These offsets bring its center into the fan before it returns to that cell.
+      const stackX = (1.5 - column) * 100 + (index - 3.5) * 15;
+      const stackY = (0.5 - row) * 100 + (index - 3.5) * 7;
+      const angle = (index - 3.5) * 8 + direction * 5;
+      const enter = 300 + index * 250;
+      const unfold = 3500 + index * 45;
+      const settle = 4860 + index * 20;
+
+      const startingPose = pose(stackX + direction * 100, `calc(${stackY - 20}% - 24svh)`,
+        -85, -48, direction * 148, direction * 26, 1.13);
+      const stackedPose = pose(stackX, `${stackY}%`, 0, 0, direction * 360, angle, 1.38);
+      const finalPose = pose(0, "0%", 0, 0, direction * 360, 0, 1);
+
+      return [
+        tile.animate([
+          makeFrame(0, startingPose, 0),
+          makeFrame(enter, startingPose, 0),
+          makeFrame(enter + 100, pose(stackX + direction * 90, `calc(${stackY - 18}% - 21svh)`,
+            -35, -39, direction * 177, direction * 23, 1.21), 1, easeInOut),
+          makeFrame(enter + 580, pose(stackX + direction * 24, `${stackY - 27}%`,
+            45, 18, direction * 336, angle - direction * 13, 1.42)),
+          makeFrame(enter + 920, stackedPose),
+          makeFrame(unfold, stackedPose, 1, easeInOut),
+          makeFrame(unfold + 540, pose(stackX * 0.42 + (column - 1.5) * 12, `${stackY * 0.40 + (row - 0.5) * 22}%`,
+            14, -7, direction * 365, angle * 0.4, 1.12)),
+          makeFrame(settle, finalPose),
+          makeFrame(duration, finalPose)
+        ], { duration, fill: "both" }),
+        frame.animate([
+          { opacity: 1, offset: 0 },
+          { opacity: 1, offset: (unfold + 120) / duration, easing: "ease-in-out" },
+          { opacity: 0, offset: (unfold + 840) / duration },
+          { opacity: 0, offset: 1 }
+        ], { duration, fill: "both" })
+      ];
+    });
+    keepsakeAnimations.push(...animations);
+
+    try {
+      await Promise.all(animations.map(animation => animation.finished));
+      if (!keepsake.open || keepsakeSession !== session) return;
+      // The temporary swatches now exactly cover their matching final swatches.
+      keepsake.classList.replace("is-assembling", "is-revealing");
+      keepsakeFlight.replaceChildren();
+      const title = $("keepsake-title");
+      await Promise.all(title.getAnimations().map(animation => animation.finished));
+      if (keepsake.open && keepsakeSession === session) revealKeepsakeActions(true);
+    } catch {
+      // Closing or switching to reduced motion cancels the sequence.
+    }
+  }
+
+  makeKeepsake.addEventListener("click", () => {
+    if (keepsake.open) return;
+    const remembered = readMemory();
+    const observed = readActual();
+    if (!hasKeepsakeColors(remembered, observed)) {
+      renderReport();
+      return;
+    }
+
+    resetKeepsake();
+    const today = new Date();
+    const date = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
+      .map(part => String(part).padStart(2, "0"));
+    const colors = [...remembered, ...observed].map(record => record.color);
+    const session = { colors, filename: `Color-of-the-Day-${date.join("-")}.png` };
+    keepsakeSession = session;
+    keepsakeDate.dateTime = date.join("-");
+    keepsakeDate.textContent = date.join(".");
+    const tiles = colors.map(color => {
+      const tile = document.createElement("div");
+      tile.style.backgroundColor = color;
+      return tile;
+    });
+    keepsakeColors.replaceChildren(...tiles);
+    const animate = !motion.matches && typeof Element.prototype.animate === "function";
+    keepsake.classList.toggle("is-assembling", animate);
+    keepsake.showModal();
+    if (animate) animateKeepsake(session);
+    else revealKeepsakeActions(false);
+  });
+
+  motion.addEventListener("change", () => {
+    if (!motion.matches || !keepsake.open) return;
+    keepsake.classList.remove("is-assembling", "is-revealing");
+    for (const animation of keepsakeAnimations) animation.cancel();
+    keepsakeAnimations = [];
+    keepsakeFlight.replaceChildren();
+    revealKeepsakeActions(false);
+  });
+
+  closeKeepsake.addEventListener("click", () => keepsake.close());
+  keepsake.addEventListener("close", () => {
+    if (!keepsake.open) resetKeepsake();
+  });
+
+  async function exportKeepsake(session) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1440;
+    const context = canvas.getContext("2d");
+    const labels = [...keepsakeCard.querySelectorAll("#keepsake-title, .keepsake-date")].map(label => {
+      const style = getComputedStyle(label);
+      return { label, style, font: `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}` };
+    });
+    await Promise.all(labels.map(({ label, font }) => document.fonts.load(font, label.textContent)));
+    await document.fonts.ready;
+    if (!keepsake.open || keepsakeSession !== session) return null;
+
+    const bounds = keepsakeCard.getBoundingClientRect();
+    const scale = canvas.width / bounds.width;
+    const paper = getComputedStyle(keepsakeCard, "::before");
+    context.fillStyle = paper.backgroundColor;
+    context.beginPath();
+    context.roundRect(0, 0, canvas.width, canvas.height, parseFloat(paper.borderTopLeftRadius) * scale);
+    context.fill();
+
+    const palette = keepsakeColors.getBoundingClientRect();
+    const left = Math.round((palette.left - bounds.left) * scale);
+    const top = Math.round((palette.top - bounds.top) * scale);
+    const size = Math.round(palette.width * scale / 4) * 4;
+    const width = size / 4;
+    const height = size / 2;
+    session.colors.forEach((color, index) => {
+      context.fillStyle = color;
+      context.fillRect(left + (index % 4) * width, top + Math.floor(index / 4) * height, width, height);
+    });
+    context.scale(scale, scale);
+    context.textAlign = "center";
+    for (const { label, style, font } of labels) {
+      context.font = font;
+      context.fillStyle = style.color;
+      const baseline = label.querySelector(".keepsake-baseline").getBoundingClientRect().top;
+      context.fillText(label.textContent, bounds.width / 2, baseline - bounds.top);
+    }
+    return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+  }
+
+  saveKeepsake.addEventListener("click", async () => {
+    const session = keepsakeSession;
+    if (!session || saveKeepsake.disabled) return;
+    keepsakeError.hidden = true;
+    saveKeepsake.disabled = true;
+    try {
+      const blob = await exportKeepsake(session);
+      if (!keepsake.open || keepsakeSession !== session) return;
+      if (!blob) throw new Error("PNG encoding failed");
+      const url = URL.createObjectURL(blob);
+      const download = document.createElement("a");
+      download.href = url;
+      download.download = session.filename;
+      document.body.append(download);
+      download.click();
+      download.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } catch (error) {
+      if (keepsakeSession === session) keepsakeError.hidden = false;
+    } finally {
+      if (keepsakeSession === session) saveKeepsake.disabled = false;
+    }
+  });
 
   function makeTile(record, index, row) {
     const remembered = row === memory || row === reportMemory;
@@ -391,8 +625,7 @@
     const reveal = comparing && fromReality;
     fromReality = false;
     if (view === "report") {
-      renderRow(reportMemory, readMemory());
-      renderRow(reportColors, readActual());
+      renderReport();
     }
     if (view !== "results") {
       if (showingResults) {
@@ -426,8 +659,7 @@
       refresh();
     } else if (!report.hidden && [sceneKey, savedKey, null].includes(event.key)) {
       clearDetails();
-      renderRow(reportMemory, readMemory());
-      renderRow(reportColors, readActual());
+      renderReport();
     }
   });
 })();
