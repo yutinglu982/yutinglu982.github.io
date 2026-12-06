@@ -159,7 +159,10 @@
                   <h3>03. 나만의 하루 기록하기</h3>
                   <p>수집한 색으로 나만의 하루를 완성해 보세요.</p>
                 </div>
-                <a class="button button-dark" href="#explore-map">지도 탐색하기</a>
+                <div class="route-actions">
+                  <a class="button button-dark" href="#explore-map">지도 탐색하기</a>
+                  <button class="button button-dark" id="scroll-to-reality" type="button">색 비교 살펴보기 ↓</button>
+                </div>
               </div>
               <div class="map-illustration" role="img" aria-label="건물과 나무가 있는 손그림 지도">
                 <div class="map-preview-art">
@@ -530,6 +533,15 @@
         </div>
       </div>
 
+      <dialog id="scene-guide" aria-labelledby="scene-guide-title" aria-describedby="scene-guide-description">
+        <h2 id="scene-guide-title">색을 선택하기 전에!</h2>
+        <p id="scene-guide-description">각 공간에서 여러 사물을 자유롭게 살펴볼 수 있어요.<br>
+          하지만 한 공간에서는 하나의 사물과 색만 최종적으로 기록할 수 있어요.</p>
+        <form method="dialog">
+          <button class="primary" type="submit" autofocus>확인</button>
+        </form>
+      </dialog>
+
       <!-- 物件附近的选色面板 -->
       <dialog id="object-dialog" class="object-dialog" aria-labelledby="object-title">
         <form id="object-form">
@@ -623,11 +635,11 @@
           </div>
           <div class="results-actions">
             <p>오늘도 당신만의 색으로 기억됩니다.</p>
-            <button id="report-home" type="button">처음으로 돌아가기 →</button>
+            <button id="report-make-card" class="keepsake-button" type="button" aria-haspopup="dialog" disabled>오늘의 색 카드 만들기 →</button>
           </div>
+          <button id="report-home" type="button">처음으로 돌아가기 →</button>
         </div>
       </div>
-      <button id="report-make-card" class="keepsake-button" type="button" aria-haspopup="dialog" disabled>오늘의 색 카드 만들기 →</button>
     </section>
   </main>
   <dialog id="report-keepsake" aria-labelledby="keepsake-title" tabindex="-1">

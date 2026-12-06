@@ -23,6 +23,15 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Color of the Day Sans";
+  src: url("../fonts/ColorOfTheDayGuide-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+AC01, U+C885, U+CD5C;
+}
+
 :root {
   --ui-font: "Color of the Day Sans", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   --heading-font: Gaegu, var(--ui-font);

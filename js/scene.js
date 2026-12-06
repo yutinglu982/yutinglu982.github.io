@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 
-/* 01. 场景配置：统一使用 900 × 600 坐标 */
+/* 01. 场景配置：物件路径使用对应插画的坐标 */
 const SCENES = {
   home: {
     name: "방",
@@ -137,34 +137,92 @@ const SCENES = {
   bus: {
     name: "버스",
     file: "bus.svg",
+    size: [1536, 1024],
+    retiredObjects: { seat: "좌석", pole: "안전봉" },
     objects: [
-      { id: "seat", name: "좌석", mark: [548, 448], isolatePreview: true,
-        d: "M493 477 Q495 407 509 370 Q519 349 543 346 Q565 342 594 345 L594 356 Q557 353 533 360 Q521 365 517 375 L594 373 L594 483 Q588 486 584 497 L509 492 Q493 490 493 477 Z" },
-      { id: "handle", name: "손잡이", mark: [304, 115], isolatePreview: true,
-        d: "M300 21 L309 21 L309 48 Q314 52 313 60 L327 106 Q332 125 310 126 L297 126 Q278 125 281 111 L295 61 Q296 53 300 49 Z M304 70 Q300 74 291 108 Q288 116 296 116 L312 116 Q321 115 317 107 L308 74 Q306 69 304 70 Z" },
-      { id: "pole", name: "안전봉", mark: [420, 360],
-        preview: [406, 424, 29, 108], isolatePreview: true,
-        d: "M415 78 Q419 72 426 78 L426 517 Q421 526 415 517 Z" },
-      { id: "card-reader", name: "교통카드 단말기", mark: [606, 308], isolatePreview: true,
-        d: "M597 276 L622 276 Q632 276 630 287 L627 324 Q626 335 616 335 L592 335 Q583 335 584 326 L588 287 Q589 276 597 276 Z" },
-      { id: "stop-button", name: "하차 버튼", mark: [779, 250], isolatePreview: true,
-        d: "M776 194 L784 194 Q799 194 799 210 L799 254 Q798 270 784 270 L775 270 Q759 270 759 254 L759 211 Q759 195 776 194 Z" }
+      {
+        id: "bag", name: "가방", mark: [180, 898],
+        d: `M0 896 Q5 889 11 888 Q20 835 44 826 Q63 817 86 814
+          Q96 777 125 762 Q150 747 179 761 Q205 771 212 796
+          Q242 798 263 809 Q278 818 289 847 L327 957
+          Q337 956 338 969 L341 983 Q341 989 336 991 L349 1024 H0 Z
+          M118 809 Q121 788 133 778 Q145 767 158 772
+          Q171 775 180 795 Q150 797 118 809 Z
+          M15 990 Q6 936 17 896 Q26 862 48 851
+          Q40 872 30 923 Z`
+      },
+      {
+        id: "handle", name: "손잡이", mark: [520, 214],
+        d: `M513 105 L512 98 Q507 91 511 83 Q515 78 519 82
+          Q523 77 528 81 Q535 87 531 101 L529 106
+          Q535 110 538 126 L554 184 Q561 204 552 215
+          Q545 222 530 221 L502 222 Q488 221 486 207
+          Q484 196 490 172 L503 123 Q507 109 513 105 Z
+          M515 137 Q519 126 524 136 L539 183 Q544 201 535 203
+          L508 205 Q499 205 504 189 Z
+          M517 89 Q520 86 524 89 L525 101 L516 102 Z`
+      },
+      {
+        id: "card-reader", name: "교통카드 단말기", mark: [1086, 523],
+        outline: `M1003 485 Q1004 474 1015 473 Q1041 470 1059 473
+          Q1069 474 1072 486 L1073 550 Q1074 564 1065 567
+          Q1059 571 1049 572 L1012 571 Q997 569 997 555 Z`,
+        cutouts: `M1021 484 L1047 484 Q1052 484 1051 489 Q1051 493 1047 493
+          L1020 493 Q1017 493 1017 490 Q1017 484 1021 484 Z
+          M1017 496 L1050 496 Q1057 496 1056 502 L1051 540
+          Q1050 546 1046 546 L1013 545 Q1008 545 1009 540 L1013 502 Q1013 496 1017 496 Z
+          M1021 554 A5 5 0 1 1 1011 554 A5 5 0 1 1 1021 554 Z
+          M1035 555 A6 5 0 1 1 1023 555 A6 5 0 1 1 1035 555 Z
+          M1047 555 A5 5 0 1 1 1037 555 A5 5 0 1 1 1047 555 Z`
+      },
+      {
+        id: "stop-button", name: "하차 버튼", mark: [1327, 400],
+        d: `M1300 369 Q1309 338 1329 333 Q1341 329 1352 331
+          Q1362 333 1363 344 L1364 444 Q1363 458 1353 462
+          L1325 463 Q1311 463 1303 443 Q1293 422 1298 382 Z`
+      }
     ]
   },
   school: {
     name: "학교",
     file: "school.svg",
+    size: [1536, 1024],
+    retiredObjects: { backpack: "가방", curtain: "커튼" },
     objects: [
-      { id: "water-bottle", name: "물병", mark: [238, 424], isolatePreview: true,
-        d: "M219 353 Q238 343 259 353 L259 368 Q263 375 264 383 L264 462 Q263 476 239 476 Q214 476 213 465 L213 384 Q214 375 219 369 Z" },
-      { id: "backpack", name: "가방", mark: [565, 546], isolatePreview: true,
-        d: "M483 477 Q476 439 501 428 Q538 415 559 450 Q586 431 613 447 Q646 440 655 467 L692 600 L465 600 Q456 559 457 539 Q457 504 483 486 Z M499 474 L549 455 Q537 438 520 439 Q497 439 499 474 Z" },
-      { id: "notebook", name: "노트", mark: [176, 523], isolatePreview: true,
-        d: "M66 528 Q66 518 74 515 L190 469 Q196 466 201 470 L310 489 L306 500 L196 559 L65 537 Z" },
-      { id: "pencil-case", name: "필통", mark: [363, 454], isolatePreview: true,
-        d: "M291 462 Q295 441 313 434 Q349 424 395 432 Q416 435 422 455 Q429 474 415 479 L306 478 Q288 477 291 462 Z" },
-      { id: "curtain", name: "커튼", mark: [384, 208], isolatePreview: true,
-        d: "M353 86 Q381 98 416 116 L415 313 Q418 324 400 323 Q394 325 385 322 Q376 325 368 322 Q358 326 351 321 Q354 206 353 86 Z" }
+      {
+        id: "water-bottle", name: "물병", mark: [406, 697],
+        d: `M374 599 Q374 590 409 591 Q441 591 442 599 L442 623
+          Q442 626 439 628 L441 635 Q448 642 448 652 L448 790
+          Q448 809 408 810 Q368 809 367 794 L366 653
+          Q366 642 373 635 L376 629 Q374 627 374 623 Z`
+      },
+      {
+        id: "pencil-case", name: "필통", mark: [610, 774],
+        d: `M501 775 Q504 752 518 744 Q542 732 601 732
+          Q666 731 701 740 Q718 744 721 767 L723 777 L729 794
+          Q730 800 723 797 L720 793 Q718 808 704 814 Q699 816 687 816
+          L518 812 Q506 812 504 794 L500 798 Q492 799 495 792 Z`
+      },
+      {
+        id: "book", name: "책", mark: [144, 780],
+        d: `M0 764 L194 729 Q199 728 204 729 L294 748
+          Q300 749 297 753 L294 756 L294 778 Q302 781 295 785
+          L101 833 L0 808 Z`
+      },
+      {
+        id: "notebook", name: "노트", mark: [290, 880],
+        d: `M120 898 Q120 891 130 888 L335 806 Q341 804 348 805
+          L511 830 Q517 831 514 836 L513 840 L338 952
+          Q335 954 330 953 L122 918 Q111 916 111 912
+          Q111 907 121 904 Z`
+      },
+      {
+        id: "pen", name: "펜", mark: [476, 879],
+        d: `M413 919 Q419 909 429 901 L517 842 Q530 832 534 836
+          Q535 839 528 849 L526 854 Q526 860 518 866
+          L501 876 Q498 878 496 874 L434 917 Q425 923 415 924
+          Q411 924 413 919 Z`
+      }
     ]
   }
 };
@@ -181,16 +239,20 @@ window.ColorDay.sceneCatalog = Object.fromEntries(activeScenes.map(([id, config]
 
 /* 02. 数据与页面元素 */
 const KEY = "colorOfTheDay.observedColors";
+const guideKey = "colorOfTheDay.sceneGuideSeen";
 let sceneId = 'home';
 let scene = SCENES[sceneId];
 const $ = (id) => document.getElementById(id);
 
 const svg = $("scene-svg");
 const dialog = $("object-dialog");
+const sceneGuide = $("scene-guide");
+let sceneGuideSeen = false;
 const SVG_NS = "http://www.w3.org/2000/svg";
-const overview = [0, 0, 900, 600];
+const defaultSize = [900, 600];
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let cameraState = "overview";
+let overview = [0, 0, ...defaultSize];
 let viewBox = overview;
 let cameraFrame;
 let panelAnimation;
@@ -242,8 +304,11 @@ function readSceneColors(stored = readStoredColors()) {
   for (const record of stored) {
     const id = record?.sceneId === "carriage" ? "train" : record?.sceneId;
     if (!Object.hasOwn(window.ColorDay.sceneCatalog, id)) continue;
-    const objects = SCENES[id]?.objects;
-    if (!objects?.some(object => object.id === record.objectId) ||
+    const { objects, retiredObjects = {} } = SCENES[id];
+    const object = objects.find(object => object.id === record.objectId);
+    const retiredName = Object.hasOwn(retiredObjects, record.objectId)
+      ? retiredObjects[record.objectId] : undefined;
+    if ((!object && !retiredName) ||
         !/^#[0-9a-f]{6}$/i.test(record.color)) continue;
     const previous = colors.get(id);
     const timestamp = item => String(item.updatedAt || item.collectedAt || "");
@@ -252,7 +317,12 @@ function readSceneColors(stored = readStoredColors()) {
       previous?.exploredIds.includes(id) || id === record.objectId ||
       (Array.isArray(record.exploredIds) && record.exploredIds.includes(id))
     );
-    colors.set(id, { ...latest, sceneId: id, exploredIds });
+    colors.set(id, {
+      ...latest,
+      sceneId: id,
+      object: latest.object || object?.name || retiredName,
+      exploredIds
+    });
   }
   return colors;
 }
@@ -329,15 +399,15 @@ function createObjectHint(object, shape, artwork) {
   image.setAttribute("clip-path", `url(#${clipId})`);
   preview.append(clip, image);
 
-  if (object.isolatePreview) {
+  if (object.isolatePreview || scene.size) {
     const maskId = clipId + "-mask";
     const mask = make("mask", { id: maskId, maskUnits: "userSpaceOnUse", x, y, width, height });
     const silhouette = make("path", {
-      d: object.d,
+      d: object.outline || object.d,
       fill: "white",
       "fill-rule": "evenodd",
       stroke: "white",
-      "stroke-width": 8,
+      "stroke-width": scene.size ? 2 : 8,
       "stroke-linejoin": "round"
     });
     mask.append(silhouette);
@@ -361,6 +431,9 @@ function buildScene(id) {
   sceneId = Object.hasOwn(SCENES, id) ? id : 'home';
   scene = SCENES[sceneId];
   releaseScene();
+  const [width, height] = scene.size || defaultSize;
+  overview = [0, 0, width, height];
+  setViewBox(overview);
   records = new Map();
   storageReadable = true;
   try {
@@ -378,8 +451,8 @@ svg.setAttribute(
 
 const artwork = make("image", {
   href: window.ColorDay.sceneCatalog[sceneId].artwork,
-  width: 900,
-  height: 600,
+  width,
+  height,
   overflow: "hidden",
   "aria-hidden": "true"
 });
@@ -394,9 +467,10 @@ scene.objects.forEach((object) => {
     "aria-haspopup": "dialog"
   });
 
-  const shape = make(object.d ? "path" : "polygon", {
+  const path = object.outline ? object.outline + " " + object.cutouts : object.d;
+  const shape = make(path ? "path" : "polygon", {
     class: "scene-shape",
-    ...(object.d ? { d: object.d, "fill-rule": "evenodd" } : { points: object.points })
+    ...(path ? { d: path, "fill-rule": "evenodd" } : { points: object.points })
   });
 
   const check = make("text", {
@@ -408,7 +482,11 @@ scene.objects.forEach((object) => {
 
   check.textContent = "✓";
 
-  link.append(shape, check);
+  link.append(shape);
+  if (object.outline) {
+    link.append(make("path", { d: object.outline, fill: "transparent", "aria-hidden": "true" }));
+  }
+  link.append(check);
   svg.append(link);
 
   targets.set(object.id, link);
@@ -423,6 +501,16 @@ scene.objects.forEach((object) => {
 const buttons = scene.objects.map(object => {
   const link = targets.get(object.id);
   const button = createObjectHint(object, link.firstElementChild, artwork);
+  if (scene.size) {
+    link.addEventListener("pointerenter", event => {
+      if (event.pointerType !== "touch") button.classList.add("is-hotspot-hovered");
+    });
+    link.addEventListener("pointerleave", () => button.classList.remove("is-hotspot-hovered"));
+    link.addEventListener("focus", () => {
+      if (link.matches(":focus-visible")) button.classList.add("is-hotspot-hovered");
+    });
+    link.addEventListener("blur", () => button.classList.remove("is-hotspot-hovered"));
+  }
   button.addEventListener("pointerenter", event => {
     if (event.pointerType !== "touch") link.classList.add("is-hint-hovered");
   });
@@ -506,6 +594,11 @@ function sceneHSVToHex({ h, s, v }) {
 }
 function paintSceneEditor(writeHex = true) {
   const color = sceneHSVToHex(sceneDraftHSV);
+  if (scene.size && active) {
+    const hotspot = targets.get(active.id);
+    hotspot.style.setProperty("--draft-color", color);
+    hotspot.classList.add("is-previewing");
+  }
   sceneSquare.style.setProperty('--scene-hue', sceneDraftHSV.h);
   $('scene-color-cursor').style.left = sceneDraftHSV.s + '%';
   $('scene-color-cursor').style.top = (100 - sceneDraftHSV.v) + '%';
@@ -533,10 +626,11 @@ function selectObject(object, trigger) {
   const hotspot = targets.get(object.id);
   hotspot.classList.add("is-camera-target");
   const [x, y] = object.mark;
+  const [, , width, height] = overview;
   const destination = object.camera || [
-    Math.max(0, Math.min(450, x - 225)),
-    Math.max(0, Math.min(300, y - 150)),
-    450, 300
+    Math.max(0, Math.min(width / 2, x - width / 4)),
+    Math.max(0, Math.min(height / 2, y - height / 4)),
+    width / 2, height / 2
   ];
   moveCamera(destination, 520, (progress) => {
     if (progress < 0.78) return;
@@ -562,6 +656,7 @@ function returnFromObject(onReturn) {
   cancelAnimationFrame(cameraFrame);
 
   function pullBack() {
+    if (active) targets.get(active.id).classList.remove("is-previewing");
     if (dialog.open) dialog.close();
     moveCamera(overview, 490, () => {}, () => {
       cameraState = "overview";
@@ -770,6 +865,8 @@ function resetCamera() {
 
 window.ColorDay.resetSceneCamera = resetCamera;
 window.ColorDay.resetSceneCollection = () => {
+  sceneGuideSeen = false;
+  try { localStorage.removeItem(guideKey); } catch { /* Storage is optional for the guide. */ }
   resetCamera();
   records.clear();
   storageReadable = true;
@@ -778,10 +875,28 @@ window.ColorDay.resetSceneCollection = () => {
   $("collection-empty").hidden = false;
   $("total-count").textContent = "0";
 };
+
+function showSceneGuide() {
+  if ($("view-scene").hidden || $("app").inert || sceneGuideSeen) return;
+  try {
+    sceneGuideSeen = localStorage.getItem(guideKey) === "1";
+  } catch { /* Keep the in-memory state when storage is unavailable. */ }
+  if (sceneGuideSeen) return;
+
+  sceneGuide.showModal();
+  sceneGuideSeen = true;
+  try { localStorage.setItem(guideKey, "1"); } catch { /* Keep the in-memory state. */ }
+}
+
+window.addEventListener("app:scene-transition-end", showSceneGuide);
 window.addEventListener('app:route', event => {
   resetCamera();
-  if(event.detail.view === 'scene') buildScene(event.detail.sceneId);
-  else if (targets.size) releaseScene();
+  if (event.detail.view === "scene") {
+    buildScene(event.detail.sceneId);
+    requestAnimationFrame(showSceneGuide);
+  } else if (targets.size) {
+    releaseScene();
+  }
 });
 
 })();

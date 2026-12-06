@@ -68,7 +68,14 @@ body:is([data-view="results"], [data-view="report"]) {
   border-radius: inherit;
 }
 
+#view-report .results-palette {
+  position: relative;
+}
+
 #view-report .results-content {
+  container-type: inline-size;
+  overflow-x: hidden;
+  row-gap: 6px;
   padding-block-start: calc(var(--result-frame-padding) + 14px);
   padding-block-end: max(0px, calc(var(--result-frame-padding) - 14px));
 }
@@ -266,6 +273,32 @@ body:is([data-view="results"], [data-view="report"]) {
 
 #view-report .results-actions {
   margin-top: 0;
+  width: 100cqi;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+#report-home {
+  position: absolute;
+  inset-inline-end: 24px;
+  inset-block-end: 24px;
+}
+
+@media (max-width: 560px), (max-height: 430px) and (orientation: landscape) {
+  #view-report .results-content {
+    grid-template-rows: auto auto minmax(min-content, 1fr);
+    padding-block-end: 24px;
+  }
+
+  #report-home {
+    position: relative;
+    place-self: end start;
+    inset-block-end: auto;
+    inset-inline-end: auto;
+    inset-inline-start: calc(100cqi + clamp(14px, 4vw, 32px) - 24px);
+    translate: -100%;
+  }
 }
 
 .report-view .results-note {
@@ -297,7 +330,8 @@ body:is([data-view="results"], [data-view="report"]) {
   }
 }
 
-.results-actions button,
+.results-actions button:not(.keepsake-button),
+#report-home,
 .reality-compare-action button {
   background: #d2d2ca;
   color: #282923;
@@ -308,7 +342,8 @@ body:is([data-view="results"], [data-view="report"]) {
   cursor: pointer;
 }
 
-.results-actions button {
+.results-actions button:not(.keepsake-button),
+#report-home {
   padding: 7px 16px;
   font: 500 14px/1.4 var(--ui-font);
 }

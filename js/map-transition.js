@@ -561,6 +561,8 @@
     }
     if (task.committed && document.body.dataset.view === "map") {
       window.dispatchEvent(new Event("app:map-transition-end"));
+    } else if (task.committed && document.body.dataset.view === "scene") {
+      window.dispatchEvent(new Event("app:scene-transition-end"));
     }
   }
 

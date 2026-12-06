@@ -8,6 +8,14 @@ const reducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)"
 );
 const home = document.getElementById("view-home");
+
+document.getElementById("scroll-to-reality").addEventListener("click", () => {
+  document.getElementById("reality").scrollIntoView({
+    behavior: reducedMotion.matches ? "instant" : "smooth",
+    block: "start"
+  });
+});
+
 let scrollEndTimer;
 let scrolling = false;
 const nativeScrollEnd = "onscrollend" in document;

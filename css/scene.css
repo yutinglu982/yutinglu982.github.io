@@ -170,7 +170,7 @@
   font-size: 12px;
 }
 
-:where(#view-scene) .object-list button:is(:hover, :focus-visible) {
+:where(#view-scene) .object-list button:is(:hover, :focus-visible, .is-hotspot-hovered) {
   border-color: #638677;
   background: #edf5ef;
 }
@@ -275,6 +275,45 @@
   color: #818578;
   font-size: 12px;
   line-height: 1.7;
+}
+
+#scene-guide {
+  position: fixed;
+  inset: 0;
+  width: min(360px, calc(100% - 32px));
+  max-width: none;
+  margin: auto;
+  border-color: #a0a0a0;
+  background: #f8f7e8;
+  text-align: center;
+}
+
+#scene-guide h2 {
+  font-size: 24px;
+}
+
+#scene-guide p {
+  color: inherit;
+  font: 400 14px/1.7 var(--ui-font);
+}
+
+#scene-guide form {
+  margin-top: 18px;
+}
+
+#scene-guide::backdrop {
+  background: rgb(42 48 35 / 20%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #scene-guide[open] {
+    animation: scene-guide-in 240ms ease-out;
+  }
+}
+
+@keyframes scene-guide-in {
+  from { opacity: 0; transform: scale(.97); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 :where(#view-scene) .palette{
@@ -487,6 +526,11 @@
 :where(#view-scene) .scene-object.is-camera-target .scene-shape {
   stroke: #91a387;
   stroke-width: 1;
+}
+
+:where(#view-scene) .scene-object.is-previewing .scene-shape {
+  fill: var(--draft-color);
+  fill-opacity: .55;
 }
 :where(#view-scene) .scene-color-square{ position:relative;height:170px;margin:20px 0 16px;border-radius:8px;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,transparent),hsl(var(--scene-hue,0) 100% 50%);touch-action:none;cursor:crosshair; }
 :where(#view-scene) .scene-color-cursor{ position:absolute;width:16px;height:16px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #555;transform:translate(-50%,-50%);pointer-events:none; }

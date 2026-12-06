@@ -476,6 +476,17 @@ label.bubble input:focus-visible+span {
   padding: 18px 0 0 12px;
 }
 
+.route-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.route-actions button {
+  border: 0;
+  cursor: pointer;
+}
+
 .route-step {
   margin-bottom: 34px;
 }
