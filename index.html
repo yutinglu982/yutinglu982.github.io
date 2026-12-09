@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Color of the Day — 기억 속 오늘과 다시 발견한 오늘의 색을 기록합니다.">
   <title>Color of the Day</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/picker.css">
   <link rel="stylesheet" href="css/map.css">
@@ -521,7 +522,7 @@
             <div class="object-list" id="object-list" role="group" aria-label="살펴볼 사물"></div>
             <footer class="scene-footer">
               <p id="scene-status" role="status"></p>
-              <a href="#reality">오늘의 색 확인하기 →</a>
+              <a id="scene-compare" class="is-unavailable" href="#reality">오늘의 색 확인하기 →</a>
             </footer>
           </div>
 
@@ -565,17 +566,19 @@
         </form>
       </dialog>
       <!-- 当前空间完成后提示 -->
-      <dialog id="scene-done" class="done-dialog" aria-labelledby="done-title">
+      <dialog id="scene-done" class="done-dialog" aria-labelledby="done-title" aria-describedby="done-description">
         <h2 id="done-title">이 공간의 색을 남겼어요.</h2>
-        <p>다른 장소도 살펴볼까요?</p>
+        <p id="done-description">아직 기록하지 않은 공간을 살펴볼까요?</p>
+
+        <div id="scene-next-places"></div>
 
         <div class="actions">
           <button id="stay-scene" class="secondary" type="button">
             여기 더 보기
           </button>
 
-          <a class="primary" href="#explore-map">
-            다른 장소로 →
+          <a class="secondary" href="#explore-map">
+            지도로 돌아가기
           </a>
         </div>
       </dialog>

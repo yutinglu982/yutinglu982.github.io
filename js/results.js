@@ -41,6 +41,7 @@
   let showingResults = false;
   let timers = [];
   let pageFade = null;
+  let reportMorph = null;
   let detailListeners;
   let detailFrame = 0;
   let keepsakeSession;
@@ -485,6 +486,8 @@
       const next = card === pinnedCard ? null : card;
       clearDetails();
       if (!next || compare.disabled || pageFade) return;
+      if (view === root && root.classList.contains("is-comparing") &&
+          matchMedia("(hover: hover)").matches) return;
       pinnedCard = next;
       showDetails(next);
     });
@@ -512,11 +515,70 @@
     }, () => {});
   }
 
+  function finishReportMorph(reveal) {
+    if (!reportMorph) return;
+    reportMorph.reveal = reveal;
+    window.ColorDay.navigate("#report");
+  }
+
+  function morphToReport() {
+    if (reportMorph || pageFade) return;
+    clearDetails();
+    if (!canAnimate()) {
+      window.ColorDay.navigate("#report");
+      return;
+    }
+
+    const source = root.querySelector(".results-content");
+    const sourceRows = [...source.querySelectorAll(".results-row")];
+    const circles = [...source.querySelectorAll(".results-circle")];
+    renderReport();
+    report.classList.add("is-measuring-report");
+    report.hidden = false;
+    const rowBounds = [...report.querySelectorAll(".results-row")].map(row => row.getBoundingClientRect());
+    const circleBounds = [...report.querySelectorAll(".results-circle")].map(circle => {
+      const { width, height } = circle.getBoundingClientRect();
+      return { width: `${width}px`, height: `${height}px`, borderColor: getComputedStyle(circle).borderColor };
+    });
+    report.hidden = true;
+    report.classList.remove("is-measuring-report");
+
+    if (!circles.length || circles.length !== circleBounds.length) {
+      window.ColorDay.navigate("#report");
+      return;
+    }
+
+    source.inert = true;
+    root.classList.add("is-morphing-report");
+    const align = { duration: 150, easing: "ease", fill: "forwards" };
+    const animations = [source.querySelector(".results-actions").animate([{ opacity: 1 }, { opacity: 0 }], align)];
+    sourceRows.forEach((row, index) => {
+      const from = row.getBoundingClientRect();
+      const to = rowBounds[index];
+      // Match the report's existing row offsets before shrinking the fills.
+      animations.push(row.animate([
+        { transform: "none" },
+        { transform: `translate(${to.left - from.left}px, ${to.top - from.top}px)` }
+      ], align));
+    });
+    const timing = { delay: 150, duration: 700, easing: "cubic-bezier(.4, 0, .2, 1)", fill: "both" };
+    circles.forEach((circle, index) => {
+      animations.push(circle.animate([
+        { width: "100%", height: "100%", borderRadius: "0%", borderColor: "transparent" },
+        { ...circleBounds[index], borderRadius: "50%" }
+      ], timing));
+    });
+    const transition = { source, animations, reveal: false };
+    reportMorph = transition;
+    Promise.all(animations.map(animation => animation.finished)).then(() => {
+      if (reportMorph === transition) finishReportMorph(true);
+    }, () => {});
+  }
+
   openReport.addEventListener("click", () => {
     if (root.hidden) return;
-    const source = root.classList.contains("is-comparing") ? root.querySelector(".results-content") : root;
-    fadeTo(source, openReport, "#report",
-      report.querySelector(".results-content"), "report");
+    if (root.classList.contains("is-comparing")) morphToReport();
+    else fadeTo(root, openReport, "#report", report.querySelector(".results-content"), "report");
   });
   reportHome.addEventListener("click", () => {
     fadeTo(report, reportHome, "#top", $("view-home"), "home");
@@ -596,16 +658,33 @@
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) return;
     clearDetails();
-    if (pageFade) window.ColorDay.navigate(pageFade.hash);
+    if (reportMorph) finishReportMorph(false);
+    else if (pageFade) window.ColorDay.navigate(pageFade.hash);
     else if (realityExit || root.classList.contains("is-closing")) {
       window.ColorDay.navigate("#results/compare");
     }
     clearMotion();
   });
+  window.addEventListener("resize", () => finishReportMorph(false));
+  motion.addEventListener("change", () => {
+    if (motion.matches) finishReportMorph(false);
+  });
 
   window.addEventListener("app:route", event => {
     const { view, comparing } = event.detail;
     clearDetails();
+    if (reportMorph) {
+      const { animations, source, reveal } = reportMorph;
+      reportMorph = null;
+      for (const animation of animations) animation.cancel();
+      source.inert = false;
+      root.classList.remove("is-morphing-report");
+      if (view === "report" && reveal && canAnimate()) {
+        for (const action of [report.querySelector(".results-actions"), reportHome]) {
+          action.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" });
+        }
+      }
+    }
     if (pageFade) {
       const transition = pageFade;
       pageFade = null;
@@ -654,6 +733,10 @@
   });
 
   window.addEventListener("storage", event => {
+    if (reportMorph && [sceneKey, savedKey, null].includes(event.key)) {
+      finishReportMorph(false);
+      return;
+    }
     if (showingResults && [sceneKey, savedKey, null].includes(event.key)) {
       clearDetails();
       refresh();

@@ -37,6 +37,22 @@
     return { view: 'home', anchor: ['top', 'places', 'map', 'reality', 'final'].includes(id) ? id : 'top' };
   }
 
+  function scrollHomeAnchor(anchor, instant = false) {
+    const target = document.getElementById(anchor);
+    if (anchor === 'top') window.scrollTo({ top: 0, behavior: 'instant' });
+    else if (target) {
+      target.classList.add('is-visible');
+      target.scrollIntoView({ behavior: instant ? 'instant' : 'smooth', block: 'start' });
+    }
+  }
+
+  function repeatHomeScroll(hash) {
+    const state = parse(hash);
+    if (state.view !== 'home' || views.get('home').hidden) return;
+    cancelAnimationFrame(routeFrame);
+    routeFrame = requestAnimationFrame(() => scrollHomeAnchor(state.anchor));
+  }
+
   function route() {
     const hash = canonicalHash(location.hash) || '#top';
     if (location.hash && hash !== location.hash) history.replaceState(null, '', hash);
@@ -59,14 +75,7 @@
     }
     cancelAnimationFrame(routeFrame);
     routeFrame = requestAnimationFrame(() => {
-      if (state.view === 'home') {
-        const target = document.getElementById(state.anchor);
-        if (state.anchor === 'top') window.scrollTo({ top: 0, behavior: 'instant' });
-        else if (target) {
-          target.classList.add('is-visible');
-          target.scrollIntoView({ behavior: changedView ? 'instant' : 'smooth', block: 'start' });
-        }
-      }
+      if (state.view === 'home') scrollHomeAnchor(state.anchor, changedView);
       const root = views.get(state.view);
       const heading = state.view === 'map'
         ? root.querySelector('.map-heading .brand')
@@ -82,10 +91,14 @@
 
   function navigate(hash, replace = false, trigger = null) {
     hash = canonicalHash(hash);
-    if (hash === location.hash) return;
+    if (hash === location.hash) {
+      repeatHomeScroll(hash);
+      return;
+    }
     const commit = () => {
       history[replace ? 'replaceState' : 'pushState'](null, '', hash);
-      route();
+      if (hash === lastHash) repeatHomeScroll(hash);
+      else route();
     };
     const current = parse(canonicalHash(location.hash));
     const next = parse(hash);

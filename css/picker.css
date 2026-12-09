@@ -1131,3 +1131,10 @@
         width: 100%;
     }
 }
+
+.memory-color-flight {
+  position: fixed;
+  z-index: 1000;
+  border-radius: 50%;
+  pointer-events: none;
+}

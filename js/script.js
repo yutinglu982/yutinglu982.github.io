@@ -26,6 +26,58 @@ const saturation = $("editor-saturation");
 const brightness = $("editor-brightness");
 
 const confirmDialog = $("confirm-dialog");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let collectionFlight;
+
+function stopCollectionFlight() {
+  collectionFlight?.cancel();
+}
+
+function flyToColorSlot(start, startOpacity, swatch, color) {
+  if (reducedMotion.matches || document.hidden || !swatch || !Element.prototype.animate) return;
+  const end = swatch.getBoundingClientRect();
+  if (!start.width || !start.height || !end.width || !end.height) return;
+
+  const circle = document.createElement("span");
+  circle.className = "memory-color-flight";
+  circle.setAttribute("aria-hidden", "true");
+  Object.assign(circle.style, {
+    left: `${start.left}px`, top: `${start.top}px`,
+    width: `${start.width}px`, height: `${start.height}px`, backgroundColor: color
+  });
+  document.body.append(circle);
+  swatch.style.visibility = "hidden";
+
+  const x = end.left + (end.width - start.width) / 2 - start.left;
+  const y = end.top + (end.height - start.height) / 2 - start.top;
+  const opacity = getComputedStyle(swatch).opacity;
+  const land = (scale = 1) =>
+    `translate(${x}px, ${y}px) scale(${scale * end.width / start.width}, ${scale * end.height / start.height})`;
+  const animation = circle.animate([
+    { transform: "translate(0, 0) scale(1)", opacity: startOpacity, easing: "cubic-bezier(.4, 0, .2, 1)" },
+    { transform: land(), opacity, offset: .88, easing: "ease-out" },
+    { transform: land(1.07), offset: .94, easing: "ease-in-out" },
+    { transform: land(), opacity }
+  ], { duration: 550, fill: "both" });
+  const flight = {
+    cancel() {
+      animation.cancel();
+      circle.remove();
+      swatch.style.removeProperty("visibility");
+      if (collectionFlight === flight) collectionFlight = null;
+    }
+  };
+  collectionFlight = flight;
+  animation.onfinish = () => flight.cancel();
+}
+
+window.addEventListener("app:route", stopCollectionFlight);
+window.addEventListener("resize", stopCollectionFlight);
+document.addEventListener("scroll", stopCollectionFlight, { passive: true });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopCollectionFlight();
+});
+reducedMotion.addEventListener("change", stopCollectionFlight);
 
 /* 02. 颜色转换 */
 function normalizeHex(value) {
@@ -229,7 +281,7 @@ $("editor-cancel").addEventListener("click", () => {
 });
 
 editor.addEventListener("close", () => {
-  activeBubble = null;
+  if (!editor.open) activeBubble = null;
 });
 
 $("editor-apply").addEventListener("click", () => {
@@ -240,20 +292,27 @@ $("editor-apply").addEventListener("click", () => {
     return;
   }
 
-  if (!activeBubble) return;
+  if (!editor.open || !activeBubble) return;
 
-  activeBubble.dataset.color = color;
-  activeBubble.style.setProperty("--paint", color);
+  const bubble = activeBubble;
+  const start = bubble.getBoundingClientRect();
+  const startOpacity = getComputedStyle(bubble).opacity;
+  activeBubble = null;
+  bubble.dataset.color = color;
+  bubble.style.setProperty("--paint", color);
 
-  selected.add(activeBubble);
+  selected.add(bubble);
 
   saveDraft();
-  update();
   editor.close();
+  update();
+  const index = [...selected].indexOf(bubble);
+  flyToColorSlot(start, startOpacity, $("slots").children[index]?.querySelector(".chip-swatch"), color);
 });
 
 /* 08. 更新气泡、计数和底部颜色槽 */
 function update() {
+  stopCollectionFlight();
   pickerTitle.textContent = completed ? "오늘의 색 찾기, 시작!" : initialTitle;
   pickerSubtitle.textContent = completed
     ? "오늘 지나온 공간에서 미처 발견하지 못한 색을 찾아보세요."

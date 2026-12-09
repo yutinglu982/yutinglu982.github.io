@@ -221,8 +221,8 @@
         swatch.setAttribute('cy', place.dot[1]);
         swatch.setAttribute('r', 6);
         swatch.setAttribute('fill', record.color);
-        swatch.setAttribute('stroke', '#fffdf5');
-        swatch.setAttribute('stroke-width', 1.5);
+        swatch.setAttribute('stroke', '#687965');
+        swatch.setAttribute('stroke-width', 1.25);
         return swatch;
       }));
       link.setAttribute('aria-label', place.name + ' 선택, ' + saved.length + ' / ' + place.scenes.length + ' 색 수집');

@@ -14,7 +14,11 @@ const SCENES = {
         points: "18,303 23,287 39,276 57,276 71,287 78,304",
         mark: [48, 290],
         camera: [0, 145, 435, 290],
-        preview: [10, 268, 76, 120],
+        preview: [14, 270, 68, 68],
+        previewPath: `M18 304 C16 291 29 277 45 275 Q49 272 52 275
+          C67 276 79 289 77.5 304 Q74 306 57 306
+          C62 313 62 328 56 334 Q54 337 51 331 Q49 327 36 330
+          C34 322 35 312 39 306 Q22 306 18 304 Z`,
 
       },
       {
@@ -34,7 +38,11 @@ const SCENES = {
       { id: "ceiling-lamp", name: "천장 조명",
         d: "M501 47 L502 39 Q506 34 513 38 L514 47 Q550 54 564 91 L565 101 Q554 115 501 114 Q468 113 451 104 Q450 95 459 77 Q473 54 501 47 Z", mark: [508, 83] },
       { id: "pillow", name: "베개",
-        d: "M0 337 Q30 342 58 351 Q80 361 93 378 Q72 375 46 380 Q19 381 0 401 Z", mark: [40, 366] }
+        d: `M0 331 C12 329 26 329 36 329 C43 329 49 326.5 51.5 331
+          C54 335 60 339 65 343.5 C74 350 78 360 83 365
+          C86 369 87 373 90 375 Q94 378 94.5 379
+          C82 380.5 73 384 66 385 C58 387 40 382 28 384.5
+          C16 386 7 396 0 399 Z`, mark: [40, 366] }
     ]
   },
 
@@ -64,7 +72,13 @@ const SCENES = {
       { id: "plant", name: "화분",
         d: "M345 229 Q342 220 349 222 L359 229 L358 221 Q365 217 365 225 L370 232 Q380 226 381 234 L370 244 L370 249 L374 250 L373 264 L350 264 L349 250 L353 248 L353 241 Q342 242 345 229 Z", mark: [362, 250] },
       { id: "window", name: "창문",
-        d: "M65 52 L210 108 L208 260 Q195 258 185 271 L150 282 L145 270 L105 274 L100 263 L65 261 Z", mark: [155, 183] },
+        d: `M65 52 L104.5 67.25 L104.5 108.5
+          Q102 110 101 115 L98.5 119.5
+          C86 124 77.5 138 77 149.5
+          C76.5 152 90 154 106 154 C119 154 133 153 133 150
+          C132 137 124 124 114 120 L110 117 Q110 111 106.5 108.5
+          L106.5 68.03 L210 108 L208 260 Q195 258 185 271
+          L150 282 L145 270 L105 274 L100 263 L65 261 Z`, mark: [155, 183] },
       { id: "coffee-machine", name: "커피 머신",
         d: "M515 249 Q514 240 524 238 L596 238 Q603 239 603 246 L603 281 Q601 293 592 295 L524 292 Q514 290 514 282 Z", mark: [559, 270] }
     ]
@@ -103,20 +117,62 @@ const SCENES = {
   train: {
     name: "지하철 안",
     file: "carriage.svg",
+    retiredObjects: { "extra-ring": "고리 손잡이" },
     objects: [
       {
         id: "bag",
         name: "가방",
-        points:
-          "229,430 238,413 243,381 247,366 257,367 267,390 277,408 287,424 301,449 291,463 267,467 234,462",
-        mark: [264, 438],
-
+        d: `M250 365
+          C256 362.5 263 364 267 370.5
+          C272 378 273 390 280 398.5
+          C282 401 287 399 292 400.5
+          C296 401.5 295 404 297 409
+          C300 417 303 422 306 429
+          C309 436 311 442 310 446
+          C309 451 304 454 299 455.5
+          C289 458 277 465 267 466
+          C260 467.5 251 465 245 464.5
+          C240 463.5 234 462.5 232.5 458.5
+          C230.5 454.5 233 449 232 444
+          C231.5 438 229 435 227.5 432
+          C226.5 428 230.5 422.5 234 418.5
+          C237 414 239 409 240.5 405
+          C242 399 240 386 241 379
+          C242 373 246 367 250 365 Z
+          M249.5 367.3 C244.6 372 241 380 242.2 391
+          C243.7 401 242.5 409 239.1 416.5
+          C236.6 422.1 232.4 425.6 230.5 428
+          C229.2 430.8 232.7 432.5 236.7 431
+          C241 429.6 245.5 427 244.3 423
+          C241.9 418.8 243.2 413 244 407
+          C245 397 241.8 391 243.3 380.5
+          C244 374.5 247.4 370.2 249.5 367.3 Z
+          M252.3 367.7 C247.8 371.7 246 377.5 247.5 384
+          C248.4 390 251.4 399.2 254.9 404
+          C252.5 398 251.2 387.5 250.5 379
+          C250 373.8 251.4 370 252.3 367.7 Z
+          M254.5 370 C252 368.2 254.6 382.5 256.4 391.5
+          C257.6 398.8 259.7 408.5 262.7 408.5
+          C266.5 408.8 266 400 265 395
+          C263.7 385.6 263.5 377.5 254.5 370 Z
+          M263 369.7 C268 373.6 270.5 382 273.6 390.5
+          C276.2 397.7 278 401.5 275.8 402.5
+          C273 400 269.1 389 267.4 383
+          C265.8 377.4 264.5 373.7 263 369.7 Z`,
+        mark: [264, 438]
       },
       {
         id: "handle",
         name: "손잡이",
-        points: "322,65 335,40 342,34 350,43 362,65 358,75 326,75",
+        d: `M338 34 L347.5 34 Q348 38 350 41.5 L363.5 68
+          Q365 72 361.5 75.5 Q358 76.8 353 76.8
+          C344 76.8 336 78.1 329.5 78.3
+          Q321 77.5 321 71 Q320.5 67.5 323.5 63 L337 36 Z
+          M339.5 45 Q343 44.5 346 44.5 L356 65
+          Q358 69.3 355.7 70.2 Q347 71.2 330 70.8 Q328 70.5 330 66 Z`,
         mark: [342, 61],
+        isolatePreview: true,
+        previewStroke: 1,
 
       },
       { id: "pole", name: "기둥 손잡이",
@@ -124,12 +180,10 @@ const SCENES = {
         preview: [319, 467, 32, 90], isolatePreview: true },
       { id: "seat", name: "좌석",
         d: "M158 346 Q200 339 234 340 Q251 339 258 354 L264 367 Q239 355 237 389 L228 423 L232 446 Q197 453 159 474 Z", mark: [190, 400], isolatePreview: true },
-      { id: "window", name: "창문",
+      { id: "window", name: "창문", lightenArtwork: true,
         d: "M161 83 Q176 87 216 104 Q241 112 243 141 L242 312 Q241 330 228 333 L161 339 Z", mark: [202, 212], isolatePreview: true },
       { id: "door", name: "차량 문",
         d: "M353 158 Q359 146 372 154 L397 166 L396 429 L347 447 L347 170 Z M365 181 Q372 169 386 181 L390 314 Q388 324 368 323 L364 311 Z", mark: [375, 369] },
-      { id: "extra-ring", name: "고리 손잡이",
-        d: "M388 46 L395 49 L396 80 L413 105 Q416 111 406 112 L382 111 Q373 110 376 102 L387 82 Z M391 89 L383 103 L405 104 L397 91 Z", mark: [393, 98], isolatePreview: true },
       { id: "notice", name: "차내 안내판",
         d: "M586 188 Q610 187 643 191 L643 205 L585 203 Z", mark: [614, 197] }
     ]
@@ -399,15 +453,15 @@ function createObjectHint(object, shape, artwork) {
   image.setAttribute("clip-path", `url(#${clipId})`);
   preview.append(clip, image);
 
-  if (object.isolatePreview || scene.size) {
+  if (object.previewPath || object.isolatePreview || scene.size) {
     const maskId = clipId + "-mask";
     const mask = make("mask", { id: maskId, maskUnits: "userSpaceOnUse", x, y, width, height });
     const silhouette = make("path", {
-      d: object.outline || object.d,
+      d: object.previewPath || object.outline || object.d,
       fill: "white",
       "fill-rule": "evenodd",
       stroke: "white",
-      "stroke-width": scene.size ? 2 : 8,
+      "stroke-width": object.previewStroke ?? (object.previewPath || scene.size ? 2 : 8),
       "stroke-linejoin": "round"
     });
     mask.append(silhouette);
@@ -469,7 +523,7 @@ scene.objects.forEach((object) => {
 
   const path = object.outline ? object.outline + " " + object.cutouts : object.d;
   const shape = make(path ? "path" : "polygon", {
-    class: "scene-shape",
+    class: object.lightenArtwork ? "scene-shape scene-shape-lighten" : "scene-shape",
     ...(path ? { d: path, "fill-rule": "evenodd" } : { points: object.points })
   });
 
@@ -501,16 +555,14 @@ scene.objects.forEach((object) => {
 const buttons = scene.objects.map(object => {
   const link = targets.get(object.id);
   const button = createObjectHint(object, link.firstElementChild, artwork);
-  if (scene.size) {
-    link.addEventListener("pointerenter", event => {
-      if (event.pointerType !== "touch") button.classList.add("is-hotspot-hovered");
-    });
-    link.addEventListener("pointerleave", () => button.classList.remove("is-hotspot-hovered"));
-    link.addEventListener("focus", () => {
-      if (link.matches(":focus-visible")) button.classList.add("is-hotspot-hovered");
-    });
-    link.addEventListener("blur", () => button.classList.remove("is-hotspot-hovered"));
-  }
+  link.addEventListener("pointerenter", event => {
+    if (event.pointerType !== "touch") button.classList.add("is-hotspot-hovered");
+  });
+  link.addEventListener("pointerleave", () => button.classList.remove("is-hotspot-hovered"));
+  link.addEventListener("focus", () => {
+    if (link.matches(":focus-visible")) button.classList.add("is-hotspot-hovered");
+  });
+  link.addEventListener("blur", () => button.classList.remove("is-hotspot-hovered"));
   button.addEventListener("pointerenter", event => {
     if (event.pointerType !== "touch") link.classList.add("is-hint-hovered");
   });
@@ -594,7 +646,7 @@ function sceneHSVToHex({ h, s, v }) {
 }
 function paintSceneEditor(writeHex = true) {
   const color = sceneHSVToHex(sceneDraftHSV);
-  if (scene.size && active) {
+  if (active) {
     const hotspot = targets.get(active.id);
     hotspot.style.setProperty("--draft-color", color);
     hotspot.classList.add("is-previewing");
@@ -650,21 +702,87 @@ function selectObject(object, trigger) {
   });
 }
 
-function returnFromObject(onReturn) {
+let collectionFlight;
+
+function playCollectionFlight(hotspot, { swatch, color }) {
+  if (reducedMotion.matches || document.hidden || !swatch || !hotspot || !Element.prototype.animate) return;
+  const from = hotspot.firstElementChild.getBoundingClientRect();
+  const to = swatch.getBoundingClientRect();
+  if (!from.width || !from.height || !to.width || !to.height) return;
+
+  const size = Math.max(28, Math.min(48, Math.max(from.width, from.height)));
+  const x = from.left + from.width / 2;
+  const y = from.top + from.height / 2;
+  const dx = to.left + to.width / 2 - x;
+  const dy = to.top + to.height / 2 - y;
+  const circle = document.createElement("span");
+  circle.className = "scene-color-flight";
+  circle.setAttribute("aria-hidden", "true");
+  Object.assign(circle.style, {
+    left: `${x - size / 2}px`, top: `${y - size / 2}px`,
+    width: `${size}px`, height: `${size}px`, backgroundColor: color
+  });
+  document.body.append(circle);
+  swatch.style.visibility = "hidden";
+
+  const travel = 470;
+  const move = circle.animate([
+    { transform: "none", opacity: 1 },
+    { transform: `translate(${dx}px, ${dy}px) scale(${to.width / size})`, opacity: getComputedStyle(swatch).opacity }
+  ], { duration: travel, easing: "cubic-bezier(.4, 0, .2, 1)", fill: "both" });
+  const pulse = swatch.animate([
+    { transform: "scale(1)", easing: "ease-out" },
+    { transform: "scale(1.1)", easing: "ease-in-out" },
+    { transform: "scale(1)" }
+  ], { delay: travel, duration: 90 });
+  move.finished.then(() => {
+    circle.remove();
+    swatch.style.removeProperty("visibility");
+  }, () => {});
+
+  const flight = { move, pulse, circle, swatch };
+  collectionFlight = flight;
+  pulse.finished.then(() => {
+    if (collectionFlight === flight) collectionFlight = null;
+  }, () => {});
+  return pulse;
+}
+
+function finishCollectionFlight() {
+  collectionFlight?.move.finish();
+  collectionFlight?.pulse.finish();
+}
+
+window.addEventListener("resize", finishCollectionFlight);
+document.addEventListener("scroll", finishCollectionFlight, { passive: true });
+reducedMotion.addEventListener("change", () => {
+  if (reducedMotion.matches) finishCollectionFlight();
+});
+
+function returnFromObject(onReturn, collection) {
   if (cameraState === "returning") return;
   cameraState = "returning";
   cancelAnimationFrame(cameraFrame);
+  const hotspot = targets.get(active?.id);
+  active = null;
 
   function pullBack() {
-    if (active) targets.get(active.id).classList.remove("is-previewing");
+    hotspot?.classList.remove("is-previewing");
+    hotspot?.style.removeProperty("--draft-color");
     if (dialog.open) dialog.close();
-    moveCamera(overview, 490, () => {}, () => {
+    const flight = collection && playCollectionFlight(hotspot, collection);
+    const finishReturn = () => {
       cameraState = "overview";
       dialog.classList.remove("focused-editor");
       svg.querySelector(".is-camera-target")?.classList.remove("is-camera-target");
-      objectTrigger.focus({ preventScroll: true });
+      const trigger = objectTrigger;
       objectTrigger = null;
+      trigger?.focus({ preventScroll: true });
       onReturn?.();
+    };
+    moveCamera(overview, 490, () => {}, () => {
+      if (flight) flight.finished.then(finishReturn, () => {});
+      else finishReturn();
     });
   }
 
@@ -746,7 +864,7 @@ $("object-form").addEventListener("submit", (event) => {
 
   const color = normalize($("object-hex").value);
 
-  if (!color || !active || cameraState === "returning") return;
+  if (!dialog.open || !color || !active || cameraState === "returning") return;
 
   if (!storageReadable) {
     $("save-error").textContent =
@@ -787,11 +905,28 @@ $("object-form").addEventListener("submit", (event) => {
   }
 
   records = next;
-  render();
+  const collection = { swatch: render(), color };
 
-  if (!previous && next.size === activeScenes.length) window.ColorDay.queueExplorationCompletion();
-  returnFromObject(previous ? undefined : () => $("scene-done").showModal());
+  if (previous) {
+    returnFromObject(undefined, collection);
+    return;
+  }
+  const remaining = activeScenes.filter(([id]) => !next.has(id));
+  if (!remaining.length) window.ColorDay.queueExplorationCompletion();
+  returnFromObject(() => continueExploration(remaining), collection);
 });
+
+function continueExploration(remaining) {
+  $("scene-next-places").replaceChildren(...remaining.map(([id, config]) => {
+    const link = document.createElement("a");
+    link.className = "primary";
+    link.href = "#scene/" + id;
+    link.textContent = config.label || config.name;
+    return link;
+  }));
+  if (remaining.length) $("scene-done").showModal();
+  else window.ColorDay.navigate("#explore-map");
+}
 
 /* 07. 显示物件状态与全部收集记录 */
 function render() {
@@ -826,7 +961,9 @@ function render() {
   $("collection-tray").replaceChildren();
   $("total-count").textContent = records.size;
   $("collection-empty").hidden = records.size > 0;
+  $("scene-compare").classList.toggle("is-unavailable", records.size !== activeScenes.length);
 
+  let currentSwatch;
   for (const [id, config] of activeScenes) {
     const record = records.get(id);
     if (!record) continue;
@@ -844,7 +981,9 @@ function render() {
 
     item.append(swatch, label);
     $("collection-tray").append(item);
+    if (id === sceneId) currentSwatch = swatch;
   }
+  return currentSwatch;
 }
 
 $("stay-scene").addEventListener("click", () => {
@@ -852,6 +991,13 @@ $("stay-scene").addEventListener("click", () => {
 });
 
 function resetCamera() {
+  if (collectionFlight) {
+    collectionFlight.move.cancel();
+    collectionFlight.pulse.cancel();
+    collectionFlight.circle.remove();
+    collectionFlight.swatch.style.removeProperty("visibility");
+    collectionFlight = null;
+  }
   cancelAnimationFrame(cameraFrame);
   panelAnimation?.cancel();
   panelAnimation = null;
